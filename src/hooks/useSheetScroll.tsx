@@ -12,11 +12,11 @@ interface SheetScrollOptions {
     selectedId: string;
     source: SelectionSource;
     isDragging: boolean;
-    /** Called with the centred sheet once a swipe settles */
+    /** Called with the centered sheet once a swipe settles */
     onSettle: (id: string) => void;
 }
 
-/** Keeps the selected sheet and the centred sheet the same, both ways */
+/** Keeps the selected sheet and the centered sheet the same, both ways */
 export const useSheetScroll = ({
     order,
     selectedId,
@@ -30,7 +30,7 @@ export const useSheetScroll = ({
     const timer = useRef<number>(undefined);
     const lastOrder = useRef('');
 
-    const centre = useCallback((id: string, behavior: ScrollBehavior) => {
+    const center = useCallback((id: string, behavior: ScrollBehavior) => {
         const row = rowRef.current;
         const sheet = row?.querySelector<HTMLElement>(`[data-sheet="${id}"]`);
         if (!row || !sheet) return;
@@ -56,21 +56,21 @@ export const useSheetScroll = ({
         const still = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
         ).matches;
-        centre(
+        center(
             selectedId,
             reordered || still || source === 'load' ? 'instant' : 'smooth'
         );
-    }, [order, selectedId, source, centre]);
+    }, [order, selectedId, source, center]);
 
     useEffect(() => {
         const row = rowRef.current;
         if (!row) return;
         const observer = new ResizeObserver(() =>
-            centre(selectedId, 'instant')
+            center(selectedId, 'instant')
         );
         observer.observe(row);
         return () => observer.disconnect();
-    }, [selectedId, centre]);
+    }, [selectedId, center]);
 
     const handleScroll = () => {
         window.clearTimeout(timer.current);

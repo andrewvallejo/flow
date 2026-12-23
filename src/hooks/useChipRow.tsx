@@ -1,20 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
-/** Keeps the selected chip centred in a full bar and says which edges fade */
+/** Keeps the selected chip centered in a full bar and says which edges fade */
 export const useChipRow = ({
     selectedId,
     order,
     isDragging,
+    renaming,
 }: {
     selectedId: string;
     /** The saved order of the chips */
     order: string;
     isDragging: boolean;
+    renaming: { id: string; draft: string } | null;
 }) => {
     const scrollerRef = useRef<HTMLDivElement>(null);
-    const hasCentred = useRef(false);
+    const hasCentered = useRef(false);
     const [fades, setFades] = useState({ left: false, right: false });
 
     const updateFades = useCallback(() => {
@@ -29,7 +37,7 @@ export const useChipRow = ({
         );
     }, []);
 
-    const centre = useCallback(
+    const center = useCallback(
         (behavior: ScrollBehavior) => {
             const scroller = scrollerRef.current;
             const chip = scroller?.querySelector(`[data-chip="${selectedId}"]`);
@@ -56,20 +64,34 @@ export const useChipRow = ({
         const still = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
         ).matches;
-        const behavior = hasCentred.current && !still ? 'smooth' : 'instant';
-        if (centre(behavior)) hasCentred.current = true;
+        const behavior = hasCentered.current && !still ? 'smooth' : 'instant';
+        if (center(behavior)) hasCentered.current = true;
         else updateFades();
-    }, [order, isDragging, centre, updateFades]);
+    }, [order, isDragging, center, updateFades]);
+
+    // The field grows as it is typed in; keep all of it, and its halo, in view
+    useLayoutEffect(() => {
+        const scroller = scrollerRef.current;
+        const chip = scroller?.querySelector(`[data-chip="${renaming?.id}"]`);
+        if (!scroller || !chip) return;
+        const outer = scroller.getBoundingClientRect();
+        const inner = chip.getBoundingClientRect();
+        const past = inner.right + 8 - outer.right;
+        const before = outer.left + 8 - inner.left;
+        if (past > 0) scroller.scrollLeft += past;
+        else if (before > 0) scroller.scrollLeft -= before;
+        updateFades();
+    }, [renaming, updateFades]);
 
     useEffect(() => {
         const scroller = scrollerRef.current;
         if (!scroller) return;
-        const observer = new ResizeObserver(() => centre('instant'));
+        const observer = new ResizeObserver(() => center('instant'));
         observer.observe(scroller);
         // Chip widths change once the font arrives
-        document.fonts.ready.then(() => centre('instant'));
+        document.fonts.ready.then(() => center('instant'));
         return () => observer.disconnect();
-    }, [centre]);
+    }, [center]);
 
     return { scrollerRef, fades, updateFades };
 };

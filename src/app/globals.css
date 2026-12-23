@@ -2,7 +2,11 @@
 
 /* A jade cutting mat, the navy field and one lit yellow */
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
+
+    --cut: #dff2ea;
+    --cover-on: #dff2ea;
+    --cover-off: #cbe7dc;
 
     --lit: #ffd54a;
 
@@ -36,30 +40,35 @@
         0 2px 2px rgb(6 66 56 / 0.1), 0 44px 72px -24px rgb(6 66 56 / 0.46);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --desk: #162442;
-        --desk-stroke-deep: #1b2c50;
-        --desk-stroke-pale: #122039;
-        --desk-text: #eef1f7;
-        --desk-muted: #93a0b8;
-        --desk-ring: var(--lit);
-        --desk-hover: rgb(238 241 247 / 0.1);
+/* Set before first paint by the script in the layout */
+:root[data-theme='night'] {
+    color-scheme: dark;
 
-        --bar: #0e182e;
-        --float: #f4f6fb;
+    --cut: #b9c4da;
+    --cover-on: #dde3f0;
+    --cover-off: #b9c4da;
 
-        --sheet-on: #f4f6fb;
-        --sheet-off: #c9d1e3;
-        --sheet-off-text: #4a5876;
-        --sheet-off-field: #aeb8ce;
+    --desk: #162442;
+    --desk-stroke-deep: #1b2c50;
+    --desk-stroke-pale: #122039;
+    --desk-text: #eef1f7;
+    --desk-muted: #93a0b8;
+    --desk-ring: var(--lit);
+    --desk-hover: rgb(238 241 247 / 0.1);
 
-        --shadow-sheet-off: 0 1px 2px rgb(4 9 20 / 0.4);
-        --shadow-sheet-on:
-            0 1px 1px rgb(4 9 20 / 0.3), 0 22px 44px -18px rgb(4 9 20 / 0.65);
-        --shadow-sheet-lifted:
-            0 2px 2px rgb(4 9 20 / 0.3), 0 44px 72px -24px rgb(4 9 20 / 0.75);
-    }
+    --bar: #0e182e;
+    --float: #f4f6fb;
+
+    --sheet-on: #f4f6fb;
+    --sheet-off: #c9d1e3;
+    --sheet-off-text: #4a5876;
+    --sheet-off-field: #aeb8ce;
+
+    --shadow-sheet-off: 0 1px 2px rgb(4 9 20 / 0.4);
+    --shadow-sheet-on:
+        0 1px 1px rgb(4 9 20 / 0.3), 0 22px 44px -18px rgb(4 9 20 / 0.65);
+    --shadow-sheet-lifted:
+        0 2px 2px rgb(4 9 20 / 0.3), 0 44px 72px -24px rgb(4 9 20 / 0.75);
 }
 
 body {
@@ -117,12 +126,44 @@ body {
     --sheet-button-text: #ffffff;
 }
 
+.cut-mark {
+    width: auto;
+    fill: var(--cut);
+    filter: drop-shadow(0 1px 2px rgb(6 66 56 / 0.35));
+}
+
+.cover-mark {
+    width: auto;
+    fill: var(--cover-off);
+    transition: fill 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet[data-selected] .cover-mark {
+    fill: var(--cover-on);
+}
+
+.moon-glyph,
+.sun-glyph {
+    display: none;
+}
+
+:root[data-theme='day'] .moon-glyph,
+:root[data-theme='night'] .sun-glyph {
+    display: block;
+}
+
+/* The room cross-fades between day and night */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 240ms;
+}
+
 .sheet[data-lifted] {
     translate: 0 -6px;
     box-shadow: var(--shadow-sheet-lifted);
 }
 
-/* The phone keeps its neighbours full size */
+/* The phone keeps its neighbors full size */
 @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
     .sheet:not([data-selected]) {
         scale: 0.94;

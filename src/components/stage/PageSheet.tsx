@@ -1,4 +1,5 @@
 import type { Page } from '@/types/page';
+import StrokeMark from '../StrokeMark';
 import SheetFields from './SheetFields';
 
 interface PageSheetProps {
@@ -37,9 +38,12 @@ export default function PageSheet({
             onClick={isSelected ? undefined : () => onGo(index)}
             className="sheet relative h-full w-[calc(100vw-64px)] shrink-0 snap-center rounded-[14px] sm:h-[min(560px,calc(100%-48px))] sm:w-[420px]"
         >
+            {page.kind === 'welcome' && (
+                <StrokeMark className="cover-mark pointer-events-none absolute bottom-6 left-6 h-[148px] sm:bottom-10 sm:left-10" />
+            )}
             <div
                 inert={!isSelected}
-                className="flex h-full flex-col p-6 sm:p-10"
+                className="relative flex h-full flex-col p-6 sm:p-10"
             >
                 <span className="voice-mono">
                     {twoDigits(index + 1)} / {twoDigits(count)}

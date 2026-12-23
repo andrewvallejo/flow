@@ -1,5 +1,5 @@
 import type { Page } from '@/types/page';
-import { samplePages } from './samplePages';
+import { samplePages, sampleStartId } from './samplePages';
 
 const STORAGE_KEY = 'flow.v2';
 
@@ -19,7 +19,10 @@ const isPage = (value: unknown): value is Page => {
 
 /** The URL hash wins, then what was saved, then the sample */
 export const loadPages = (hash: string): SavedPages => {
-    let saved: SavedPages = { pages: samplePages, selectedId: '' };
+    let saved: SavedPages = {
+        pages: samplePages,
+        selectedId: sampleStartId,
+    };
 
     try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');

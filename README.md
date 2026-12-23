@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/mark.svg" width="70" alt="Flow logo" />
+  <img src="src/app/icon.svg" width="96" alt="Flow logo" />
 </p>
 
 <h1 align="center">Flow</h1>

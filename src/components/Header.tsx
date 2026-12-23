@@ -1,6 +1,7 @@
 import type { Pages } from '@/hooks/usePages';
 import { formName } from '@/utils/samplePages';
 import { UndoIcon } from './icons/UndoIcon';
+import ThemeSwitch from './ThemeSwitch';
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
@@ -31,6 +32,7 @@ export default function Header({
                         {twoDigits(position)} / {twoDigits(shownPages.length)}
                     </span>
                 )}
+                <ThemeSwitch />
                 <button
                     type="button"
                     className={textButton}
@@ -49,15 +51,18 @@ export default function Header({
                     Reset sample
                 </button>
             </div>
-            <button
-                type="button"
-                className={`${textButton} flex !h-11 w-11 shrink-0 items-center justify-center sm:hidden`}
-                disabled={!previous}
-                aria-label={undoName}
-                onClick={pages.undo}
-            >
-                <UndoIcon width={20} height={20} />
-            </button>
+            <div className="flex shrink-0 sm:hidden">
+                <ThemeSwitch />
+                <button
+                    type="button"
+                    className={`${textButton} flex !h-11 w-11 shrink-0 items-center justify-center`}
+                    disabled={!previous}
+                    aria-label={undoName}
+                    onClick={pages.undo}
+                >
+                    <UndoIcon width={20} height={20} />
+                </button>
+            </div>
         </header>
     );
 }

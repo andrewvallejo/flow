@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Recursive } from 'next/font/google';
+import { themeScript } from '@/utils/theme';
 import './globals.css';
 
 const recursive = Recursive({
@@ -24,7 +25,15 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={recursive.variable}>
+        <html
+            lang="en"
+            className={recursive.variable}
+            // The theme script sets data-theme before React arrives
+            suppressHydrationWarning
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
             <body className="antialiased">{children}</body>
         </html>
     );

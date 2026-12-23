@@ -42,7 +42,7 @@ export default function Toast({
             <button
                 type="button"
                 onClick={onUndo}
-                className="ink-ring h-9 shrink-0 cursor-pointer rounded-md px-3 font-semibold hover:bg-[var(--row-hover)]"
+                className="ink-ring h-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold hover:bg-[var(--row-hover)] sm:h-9"
             >
                 Undo
             </button>

@@ -108,7 +108,7 @@ export default function NavChip({
                 className={`${box} gap-2 border-transparent bg-white pr-[41px] pl-3 text-[#162442] ring-[3px] ring-[var(--lit)]`}
             >
                 <Position value={position} />
-                <span className="relative block max-w-[240px] min-w-12">
+                <span className="relative block max-w-[150px] min-w-12 sm:max-w-[240px]">
                     <span
                         aria-hidden="true"
                         className="invisible block overflow-hidden pr-0.5 whitespace-pre"
@@ -164,9 +164,9 @@ export default function NavChip({
                     !hasMenuButton
                         ? 'px-3'
                         : isSelected
-                          ? 'pr-2 pl-3'
-                          : // Holds the "⋯" width, centred, while another chip is held
-                            'px-[26.5px]'
+                          ? 'pr-0.5 pl-3 sm:pr-2'
+                          : // Holds the "⋯" width, centered, while another chip is held
+                            'px-[27px] sm:px-[26.5px]'
                 }`}
             >
                 <Position value={position} />
@@ -180,11 +180,15 @@ export default function NavChip({
                     aria-expanded={isMenuOpen}
                     tabIndex={0}
                     onClick={onToggleMenu}
-                    className={`ink-ring relative mr-[5px] flex size-7 cursor-pointer items-center justify-center rounded-md after:absolute after:-inset-y-2 after:-right-1 after:left-0 hover:bg-[#162442]/10 ${
-                        isMenuOpen ? 'bg-[#162442]/10' : ''
-                    }`}
+                    className="group ink-ring flex h-full w-10 cursor-pointer items-center justify-center rounded-[10px] sm:mr-[5px] sm:h-7 sm:w-7 sm:rounded-md"
                 >
-                    <DotsIcon />
+                    <span
+                        className={`flex size-7 items-center justify-center rounded-md group-hover:bg-[#162442]/10 ${
+                            isMenuOpen ? 'bg-[#162442]/10' : ''
+                        }`}
+                    >
+                        <DotsIcon />
+                    </span>
                 </button>
             )}
         </div>

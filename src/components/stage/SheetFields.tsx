@@ -76,12 +76,12 @@ export default function SheetFields({
                                 placeholder="6"
                             />
                         </Field>
-                        <Field label="Tallest piece, in cm">
+                        <Field label="Tallest piece, in inches">
                             <input
                                 className="field"
                                 type="number"
                                 min="0"
-                                placeholder="18"
+                                placeholder="7"
                             />
                         </Field>
                         <Field label="Clay">

@@ -54,6 +54,7 @@ export default function NavBar({
         selectedId,
         order: pages.pages.map((page) => page.id).join(),
         isDragging: !!drag,
+        renaming: pages.renaming,
     });
     const sensors = useSensors(
         useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),

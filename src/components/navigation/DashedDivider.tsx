@@ -10,7 +10,7 @@ export default function DashedDivider() {
                 y1="0.75"
                 x2="100%"
                 y2="0.75"
-                stroke="var(--bar-line)"
+                stroke="#5B6C96"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
             />

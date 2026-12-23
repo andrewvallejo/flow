@@ -1,4 +1,4 @@
-/** Icons take the colour of the text around them */
+/** Icons take the color of the text around them */
 export const iconColors = {
     delete: 'currentColor',
     flag: 'currentColor',

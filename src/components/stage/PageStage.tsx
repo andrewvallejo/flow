@@ -2,7 +2,7 @@
 
 import type { Pages } from '@/hooks/usePages';
 import { useSheetScroll } from '@/hooks/useSheetScroll';
-import { markPaths } from '@/utils/markPaths';
+import StrokeMark from '../StrokeMark';
 import PageSheet from './PageSheet';
 
 export default function PageStage({
@@ -49,16 +49,7 @@ export default function PageStage({
             </div>
             {isEmpty && (
                 <div className="fade-in absolute inset-0 flex flex-col items-center justify-center gap-4 text-[var(--desk-text)]">
-                    <svg
-                        aria-hidden="true"
-                        height="96"
-                        viewBox="80 20 330 474"
-                        fill="var(--desk-stroke-deep)"
-                    >
-                        {markPaths.map((d) => (
-                            <path key={d} d={d} />
-                        ))}
-                    </svg>
+                    <StrokeMark className="cut-mark h-[148px]" />
                     <p className="font-semibold">No pages yet.</p>
                     <button
                         type="button"

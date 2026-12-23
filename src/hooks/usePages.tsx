@@ -4,7 +4,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Page } from '@/types/page';
 import { loadPages, savePages, writeHash } from '@/utils/pageStorage';
-import { samplePages } from '@/utils/samplePages';
+import { samplePages, sampleStartId } from '@/utils/samplePages';
 
 /** Where the latest selection came from, so the stage knows how to follow it */
 export type SelectionSource = 'load' | 'command' | 'scroll';
@@ -157,8 +157,8 @@ export const usePages = () => {
             const index = pages.findIndex((page) => page.id === id);
             if (index < 0) return '';
             const next = pages.toSpliced(index, 1);
-            const neighbourId = (next[index] ?? next[index - 1])?.id ?? '';
-            const nextSelected = id === selectedId ? neighbourId : selectedId;
+            const neighborId = (next[index] ?? next[index - 1])?.id ?? '';
+            const nextSelected = id === selectedId ? neighborId : selectedId;
             writeHash(nextSelected, false);
             change(`delete ${pages[index].name}`, next, nextSelected, {
                 toast: {
@@ -167,7 +167,7 @@ export const usePages = () => {
                 },
                 announcement: `Deleted ${pages[index].name}`,
             });
-            return neighbourId;
+            return neighborId;
         },
         [change]
     );
@@ -189,7 +189,7 @@ export const usePages = () => {
     }, [update]);
 
     const reset = useCallback(() => {
-        const selectedId = samplePages[0].id;
+        const selectedId = sampleStartId;
         writeHash(selectedId, false);
         change('reset', samplePages, selectedId, {
             renaming: null,
