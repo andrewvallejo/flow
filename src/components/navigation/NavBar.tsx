@@ -143,12 +143,12 @@ export default function NavBar({
         >
             <div className="flex h-10 shrink-0 items-center gap-2.5 border-r border-[var(--bar-line)] px-3 sm:pr-5 sm:pl-6">
                 <Image
-                    src="/flow.svg"
+                    src="/mark.svg"
                     alt="Flow"
-                    width={32}
-                    height={32}
+                    width={24}
+                    height={34}
                     draggable="false"
-                    className="size-7 sm:size-8"
+                    className="h-7 w-auto sm:h-[34px]"
                 />
                 <span
                     aria-hidden="true"

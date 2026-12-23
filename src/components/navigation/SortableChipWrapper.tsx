@@ -49,7 +49,7 @@ export default function SortableChipWrapper({
                 })}
             </div>
             {isDragging && (
-                <div className="pointer-events-none absolute inset-0 rounded-[10px] border-[1.5px] border-dashed border-[#F59D0E] bg-[var(--bar)]" />
+                <div className="pointer-events-none absolute inset-0 rounded-[10px] border-[1.5px] border-dashed border-[var(--lit)] bg-[var(--bar)]" />
             )}
         </div>
     );

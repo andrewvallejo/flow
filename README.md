@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/flow.svg" width="100" alt="Flow logo" />
+  <img src="public/mark.svg" width="70" alt="Flow logo" />
 </p>
 
 <h1 align="center">Flow</h1>

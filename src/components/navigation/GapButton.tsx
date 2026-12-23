@@ -22,7 +22,7 @@ export default function GapButton({
                 isHidden ? 'invisible' : ''
             }`}
         >
-            <span className="flex size-1.5 items-center justify-center rounded-full bg-[#6B7BA3] text-[#162442] transition-all duration-150 group-hover:size-6 group-hover:bg-[#FFD66F] group-focus-visible:size-6 group-focus-visible:bg-[#FFD66F] group-focus-visible:ring-2 group-focus-visible:ring-[#FFD66F] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--bar)]">
+            <span className="flex size-1.5 items-center justify-center rounded-full bg-[#6B7BA3] text-[#162442] transition-all duration-150 group-hover:size-6 group-hover:bg-[var(--lit)] group-focus-visible:size-6 group-focus-visible:bg-[var(--lit)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--lit)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--bar)]">
                 <span className="scale-0 opacity-0 transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
                     <PlusIcon width={14} height={14} />
                 </span>

@@ -35,7 +35,7 @@ interface NavChipProps {
 
 const box =
     'relative flex h-11 items-center rounded-[10px] border text-sm font-medium whitespace-nowrap sm:h-10';
-const lit = 'border-transparent bg-[#FFD66F] text-[#162442]';
+const lit = 'border-transparent bg-[var(--lit)] text-[#162442]';
 const unlit =
     'border-[var(--bar-line)] bg-[var(--bar)] text-[#AEB9D0] hover:bg-[#1F3157] hover:text-white';
 const nameWidth = 'max-w-[160px] truncate sm:max-w-[200px]';
@@ -105,7 +105,7 @@ export default function NavChip({
             <div
                 data-chip={page.id}
                 data-selected="true"
-                className={`${box} gap-2 border-transparent bg-white pr-[41px] pl-3 text-[#162442] ring-[3px] ring-[#FFD66F]`}
+                className={`${box} gap-2 border-transparent bg-white pr-[41px] pl-3 text-[#162442] ring-[3px] ring-[var(--lit)]`}
             >
                 <Position value={position} />
                 <span className="relative block max-w-[240px] min-w-12">
@@ -138,7 +138,7 @@ export default function NavChip({
         <div
             data-chip={page.id}
             data-selected={isSelected ? 'true' : undefined}
-            className={`${box} ${isSelected ? lit : unlit} transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[#FFD66F]`}
+            className={`${box} ${isSelected ? lit : unlit} transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[var(--lit)]`}
         >
             <button
                 type="button"
