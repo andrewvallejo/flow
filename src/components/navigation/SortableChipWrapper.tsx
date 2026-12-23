@@ -60,7 +60,7 @@ export default function SortableChipWrapper({
                 zIndex: isDragging ? 50 : 'auto',
             }}
             {...attributes}
-            className={`inline-flex items-center justify-center ${
+            className={`inline-flex shrink-0 items-center justify-center ${
                 isDragging ? 'pointer-events-none' : ''
             }`}
             aria-describedby="DndDescribedBy-0"

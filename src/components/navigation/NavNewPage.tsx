@@ -30,7 +30,7 @@ export default function NavNewPage({ position, onClick }: NavNewPageProps) {
         <div
             onMouseEnter={() => setShouldReveal(true)}
             onMouseLeave={() => setShouldReveal(false)}
-            className={`flex h-8 items-center justify-center transition-all duration-300 ease-in-out ${
+            className={`flex h-8 shrink-0 items-center justify-center transition-all duration-300 ease-in-out ${
                 shouldReveal ? 'w-18' : 'w-8'
             }`}
         >

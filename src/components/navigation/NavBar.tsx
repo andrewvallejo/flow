@@ -18,17 +18,21 @@ import {
     useSensors,
 } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
+import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
 import { NavChipConfig } from '@/types/navChip';
 import { navChipsConfig } from '@/utils/navChipsConfig';
 import { PlusIcon } from '../icons/PlusIcon';
+import { SettingsMenu } from '../SettingsMenu';
 import { useNavChip } from '@/hooks/useNavChip';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSettingsMenu } from '@/hooks/useSettingsMenu';
 import { useState } from 'react';
 
 export default function NavBar() {
     const [navItems, setNavItems] = useState<NavChipConfig[]>(navChipsConfig);
 
     const navChips = useNavChip(navItems);
+    const settings = useSettingsMenu();
     const sensors = useSensors(useSensor(PointerSensor));
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -69,50 +73,69 @@ export default function NavBar() {
     };
 
     return (
-        <nav className="flex h-20 w-full bg-[var(--color-navbar-background)]">
-            <div className="relative flex items-center px-4">
+        <nav
+            ref={settings.navRef}
+            className="relative flex h-20 w-full bg-[var(--color-navbar-background)]"
+        >
+            <div className="relative flex max-w-full items-center pr-4">
                 <DashedDivider />
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                    measuring={{
-                        droppable: {
-                            strategy: MeasuringStrategy.Always,
-                        },
+                <div
+                    onScroll={settings.reposition}
+                    onWheel={(e) => {
+                        // Let a regular mouse wheel scroll the bar sideways
+                        if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
                     }}
+                    className="flex h-full min-w-0 items-center overflow-x-auto pl-4 [scrollbar-width:thin]"
                 >
-                    <SortableContext
-                        items={draggableChips}
-                        strategy={horizontalListSortingStrategy}
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        modifiers={[restrictToHorizontalAxis]}
+                        onDragStart={settings.close}
+                        onDragEnd={handleDragEnd}
+                        measuring={{
+                            droppable: {
+                                strategy: MeasuringStrategy.Always,
+                            },
+                        }}
                     >
-                        {navChips.map((item, index) => {
-                            if (item.variant === 'new') {
+                        <SortableContext
+                            items={draggableChips}
+                            strategy={horizontalListSortingStrategy}
+                        >
+                            {navChips.map((item, index) => {
+                                if (item.variant === 'new') {
+                                    return (
+                                        <NavNewPage
+                                            key={`new-${index}`}
+                                            position={index}
+                                            onClick={updateNavItems}
+                                        />
+                                    );
+                                }
                                 return (
-                                    <NavNewPage
-                                        key={`new-${index}`}
-                                        position={index}
-                                        onClick={updateNavItems}
-                                    />
-                                );
-                            }
-                            return (
-                                <SortableChipWrapper
-                                    key={item.chipId}
-                                    id={item.chipId ?? ''}
-                                >
-                                    <NavChip
-                                        chipId={item.chipId}
-                                        label={item.label}
-                                        variant={item.variant}
+                                    <SortableChipWrapper
+                                        key={item.chipId}
+                                        id={item.chipId ?? ''}
                                     >
-                                        {item.component}
-                                    </NavChip>
-                                </SortableChipWrapper>
-                            );
-                        })}
-                    </SortableContext>
-                </DndContext>
+                                        <NavChip
+                                            chipId={item.chipId}
+                                            label={item.label}
+                                            variant={item.variant}
+                                            isSettingsOpen={
+                                                settings.openChipId ===
+                                                item.chipId
+                                            }
+                                            onSettingsClick={settings.toggle}
+                                        >
+                                            {item.component}
+                                        </NavChip>
+                                    </SortableChipWrapper>
+                                );
+                            })}
+                        </SortableContext>
+                    </DndContext>
+                </div>
                 <NavChip
                     onClick={updateNavItems}
                     chipId={(navChips.length / 2 + 1).toString()}
@@ -122,6 +145,15 @@ export default function NavBar() {
                     <PlusIcon />
                 </NavChip>
             </div>
+            {settings.openChipId && (
+                <div
+                    ref={settings.menuRef}
+                    style={{ left: settings.left }}
+                    className="absolute bottom-[4.75rem] z-20"
+                >
+                    <SettingsMenu />
+                </div>
+            )}
         </nav>
     );
 }
