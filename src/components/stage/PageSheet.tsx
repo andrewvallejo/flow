@@ -35,7 +35,7 @@ export default function PageSheet({
             data-selected={isSelected ? 'true' : undefined}
             data-lifted={isLifted ? 'true' : undefined}
             onClick={isSelected ? undefined : () => onGo(index)}
-            className="sheet fade-in relative h-full w-[calc(100vw-64px)] shrink-0 snap-center rounded-[14px] sm:h-[min(560px,calc(100%-48px))] sm:w-[420px]"
+            className="sheet relative h-full w-[calc(100vw-64px)] shrink-0 snap-center rounded-[14px] sm:h-[min(560px,calc(100%-48px))] sm:w-[420px]"
         >
             <div
                 inert={!isSelected}
@@ -45,7 +45,7 @@ export default function PageSheet({
                     {twoDigits(index + 1)} / {twoDigits(count)}
                 </span>
                 <div className="no-scrollbar -mx-1.5 mt-4 min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5 text-[15px] leading-6">
-                    <h2 className="voice-casual -mb-1 line-clamp-3 min-h-[1lh] pb-1 text-[28px] leading-[30px] tracking-[-0.01em] break-words sm:text-[34px] sm:leading-9">
+                    <h2 className="voice-casual -mb-0.5 line-clamp-3 min-h-[1lh] pb-0.5 text-[28px] leading-[30px] tracking-[-0.01em] break-words sm:text-[34px] sm:leading-9">
                         {page.name}
                     </h2>
                     <SheetFields pageId={page.id} kind={page.kind} />

@@ -33,7 +33,7 @@ export default function PageStage({
                 onWheel={scroll.takeOver}
                 className={`no-scrollbar absolute inset-0 flex items-center gap-4 overflow-x-auto overflow-y-hidden px-8 pt-2 pb-4 sm:gap-10 sm:px-[calc(50%-210px)] sm:py-0 ${
                     drag ? '' : 'snap-x snap-mandatory'
-                }`}
+                } ${loaded ? 'fade-in' : ''}`}
             >
                 {shownPages.map((page, index) => (
                     <PageSheet

@@ -11,7 +11,10 @@ import {
     useSensor,
     useSensors,
 } from '@dnd-kit/core';
-import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
+import {
+    restrictToFirstScrollableAncestor,
+    restrictToHorizontalAxis,
+} from '@dnd-kit/modifiers';
 import {
     horizontalListSortingStrategy,
     SortableContext,
@@ -190,7 +193,10 @@ export default function NavBar({
                                 id="pages"
                                 sensors={sensors}
                                 collisionDetection={closestCenter}
-                                modifiers={[restrictToHorizontalAxis]}
+                                modifiers={[
+                                    restrictToHorizontalAxis,
+                                    restrictToFirstScrollableAncestor,
+                                ]}
                                 accessibility={{
                                     // Moves are read out by our own live region
                                     announcements: {
