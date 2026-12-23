@@ -54,9 +54,13 @@ export const writeHash = (id: string, push: boolean) => {
     const url = id
         ? `#${id}`
         : `${window.location.pathname}${window.location.search}`;
-    if (push && window.location.hash !== `#${id}`) {
-        window.history.pushState(null, '', url);
-    } else {
-        window.history.replaceState(null, '', url);
+    try {
+        if (push && window.location.hash !== `#${id}`) {
+            window.history.pushState(null, '', url);
+        } else {
+            window.history.replaceState(null, '', url);
+        }
+    } catch {
+        // Safari refuses after too many calls; that costs the address only
     }
 };
