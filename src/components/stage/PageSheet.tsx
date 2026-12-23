@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { PageKind } from '@/types/page';
-import StrokeMark from '../StrokeMark';
+import CoverArt from './CoverArt';
 import SheetFields from './SheetFields';
 
 interface PageSheetProps {
@@ -46,13 +46,11 @@ function PageSheet({
             <div
                 data-paper
                 onClick={isSelected ? undefined : () => onGo(index)}
-                className={`sheet relative h-full rounded-[14px] ${
+                className={`sheet relative h-full overflow-hidden rounded-[14px] ${
                     isSelected ? 'is-on' : ''
                 } ${isLifted ? 'is-lifted' : ''}`}
             >
-                {kind === 'welcome' && (
-                    <StrokeMark className="cover-mark pointer-events-none absolute bottom-6 left-6 h-[148px] sm:bottom-10 sm:left-10" />
-                )}
+                <CoverArt kind={kind} />
                 <div
                     inert={!isSelected}
                     className="relative flex h-full flex-col p-6 [content-visibility:auto] sm:p-10"

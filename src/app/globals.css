@@ -106,6 +106,8 @@ body {
     box-shadow: var(--shadow-sheet-off);
     cursor: pointer;
     --field: var(--sheet-off-field);
+    --choice-border: var(--sheet-off-text);
+    --choice-fill: var(--sheet-off-text);
     --sheet-button: var(--sheet-off-text);
     --sheet-button-text: var(--sheet-off);
     transition:
@@ -123,6 +125,8 @@ body {
     box-shadow: var(--shadow-sheet-on);
     cursor: auto;
     --field: var(--sheet-on-field);
+    --choice-border: #5b6c96;
+    --choice-fill: var(--ink);
     --sheet-button: var(--ink);
     --sheet-button-text: #ffffff;
 }
@@ -134,7 +138,6 @@ body {
 }
 
 .cover-mark {
-    width: auto;
     fill: var(--cover-off);
     transition: fill 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -213,9 +216,88 @@ body {
     background-repeat: no-repeat;
 }
 
-.sheet input[type='radio'],
-.sheet input[type='checkbox'] {
-    accent-color: var(--ink);
+.choice {
+    appearance: none;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--choice-border);
+    border-radius: 5px;
+    background: #ffffff center / 100% no-repeat;
+    cursor: pointer;
+}
+
+@media (min-width: 640px) {
+    .choice {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.choice[type='radio'] {
+    border-radius: 50%;
+}
+
+.sheet:not(.is-on) .choice {
+    background-color: transparent;
+}
+
+.choice:checked {
+    border-color: var(--choice-fill);
+    background-color: var(--choice-fill);
+}
+
+.sheet:not(.is-on) .choice:checked {
+    background-color: var(--choice-fill);
+}
+
+.choice[type='radio']:checked {
+    background-image: radial-gradient(circle, #ffffff 3px, transparent 3.5px);
+}
+
+.choice[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* iPhones show nothing in an empty date field, so hold its height */
+.date-field {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+}
+
+.date-field::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    text-align: left;
+}
+
+.date-field:not([data-filled]),
+.date-field:not([data-filled])::-webkit-datetime-edit,
+.date-field:not([data-filled])::-webkit-datetime-edit-fields-wrapper,
+.date-field:not([data-filled])::-webkit-datetime-edit-text,
+.date-field:not([data-filled])::-webkit-datetime-edit-month-field,
+.date-field:not([data-filled])::-webkit-datetime-edit-day-field,
+.date-field:not([data-filled])::-webkit-datetime-edit-year-field {
+    color: #667090;
+    /* Safari paints the blank digits pale unless the fill and opacity are set */
+    -webkit-text-fill-color: #667090;
+    opacity: 1;
+}
+
+.sheet:not(.is-on) .date-field:not([data-filled]),
+.sheet:not(.is-on) .date-field:not([data-filled])::-webkit-datetime-edit,
+.sheet:not(.is-on)
+    .date-field:not([data-filled])::-webkit-datetime-edit-fields-wrapper,
+.sheet:not(.is-on) .date-field:not([data-filled])::-webkit-datetime-edit-text,
+.sheet:not(.is-on)
+    .date-field:not([data-filled])::-webkit-datetime-edit-month-field,
+.sheet:not(.is-on)
+    .date-field:not([data-filled])::-webkit-datetime-edit-day-field,
+.sheet:not(.is-on)
+    .date-field:not([data-filled])::-webkit-datetime-edit-year-field {
+    color: var(--sheet-off-text);
+    -webkit-text-fill-color: var(--sheet-off-text);
 }
 
 .desk-ring:focus-visible {

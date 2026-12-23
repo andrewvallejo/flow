@@ -1,4 +1,5 @@
 import type { PageKind } from '@/types/page';
+import DateField from './DateField';
 
 const body: Record<PageKind, string> = {
     welcome:
@@ -33,7 +34,7 @@ const Choice = ({
     label: string;
 }) => (
     <label className="flex min-h-8 cursor-pointer items-center gap-3">
-        <input type={type} name={name} className="ink-ring size-4" />
+        <input type={type} name={name} className="ink-ring choice" />
         {label}
     </label>
 );
@@ -111,7 +112,7 @@ export default function SheetFields({
                             ))}
                         </fieldset>
                         <Field label="Earliest drop-off day">
-                            <input className="field" type="date" />
+                            <DateField />
                         </Field>
                     </>
                 )}
