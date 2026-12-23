@@ -21,7 +21,8 @@ export default function PageStage({
         selectedId: shownSelectedId,
         source: pages.source,
         isDragging: !!drag,
-        onSettle: pages.swipeSelect,
+        onSwipe: pages.swipeSelect,
+        onSettle: pages.settleSwipe,
     });
     // After the scroll hook, so the row has re-centered before sheets measure
     useFlip({
@@ -51,9 +52,11 @@ export default function PageStage({
                 ref={scroll.rowRef}
                 onScroll={scroll.handleScroll}
                 onPointerDown={scroll.takeOver}
-                onTouchStart={scroll.takeOver}
+                onTouchStart={scroll.touchStart}
+                onTouchEnd={scroll.touchEnd}
+                onTouchCancel={scroll.touchEnd}
                 onWheel={scroll.takeOver}
-                className={`no-scrollbar absolute inset-0 flex items-center gap-4 overflow-x-auto overflow-y-hidden px-8 pt-2 pb-4 sm:gap-10 sm:px-[calc(50%-210px)] sm:py-0 ${
+                className={`no-scrollbar absolute inset-0 flex items-center gap-4 overflow-x-auto overflow-y-hidden px-8 pt-2 pb-4 sm:gap-10 sm:px-[calc(50%-210px)] sm:pt-6 sm:pb-20 ${
                     drag ? '' : 'snap-x snap-mandatory'
                 } ${loaded ? 'fade-in' : ''}`}
             >
@@ -67,6 +70,7 @@ export default function PageStage({
                         count={shownPages.length}
                         isSelected={page.id === shownSelectedId}
                         isLifted={page.id === drag?.heldId}
+                        lean={page.id === drag?.heldId ? drag.lean : 0}
                         onGo={go}
                     />
                 ))}
@@ -78,7 +82,7 @@ export default function PageStage({
                     <button
                         type="button"
                         onClick={() => pages.insert(0)}
-                        className={`${emptyButton} bg-[var(--desk-text)] text-[var(--desk)]`}
+                        className={`${emptyButton} bg-[var(--desk-text)] text-[var(--on-desk-text)]`}
                     >
                         Add page
                     </button>

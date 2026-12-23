@@ -18,7 +18,8 @@ interface PagesState {
     previous: { pages: Page[]; selectedId: string; label: string } | null;
     renaming: { id: string; draft: string } | null;
     /** The order under a chip that is still being dragged */
-    drag: { heldId: string; order: Page[] } | null;
+    /** `lean` is the way it is being dragged: 0 until the first crossing */
+    drag: { heldId: string; order: Page[]; lean: number } | null;
     toast: { key: number; text: string } | null;
     announcement: string;
 }
@@ -102,15 +103,25 @@ export const usePages = () => {
         [update]
     );
 
-    /** Swiping doesn't add history */
+    /** Follows a swipe while it is still moving */
     const swipeSelect = useCallback(
         (id: string) => {
             if (id === stateRef.current.selectedId) return;
-            writeHash(id, false);
             update({ selectedId: id, source: 'scroll' });
         },
         [update]
     );
+
+    /**
+     * The URL waits for the swipe to end (Safari limits history calls), and
+     * swiping adds no history
+     */
+    const settleSwipe = useCallback(() => {
+        const { selectedId } = stateRef.current;
+        if (window.location.hash !== `#${selectedId}`) {
+            writeHash(selectedId, false);
+        }
+    }, []);
 
     const insert = useCallback(
         (index: number) => {
@@ -249,7 +260,7 @@ export const usePages = () => {
     const startDrag = useCallback(
         (heldId: string) =>
             update({
-                drag: { heldId, order: stateRef.current.pages },
+                drag: { heldId, order: stateRef.current.pages, lean: 0 },
                 source: 'command',
             }),
         [update]
@@ -262,8 +273,10 @@ export const usePages = () => {
             const from = pages.findIndex((p) => p.id === drag.heldId);
             const to = pages.findIndex((p) => p.id === overId);
             const order = arrayMove(pages, from, to);
+            const was = drag.order.findIndex((p) => p.id === drag.heldId);
+            const lean = Math.sign(to - was) || drag.lean;
             update({
-                drag: { ...drag, order },
+                drag: { ...drag, order, lean },
                 announcement: describePosition(order, drag.heldId),
             });
         },
@@ -336,6 +349,7 @@ export const usePages = () => {
         shownSelectedId: state.drag?.heldId ?? state.selectedId,
         select,
         swipeSelect,
+        settleSwipe,
         insert,
         duplicate,
         move,

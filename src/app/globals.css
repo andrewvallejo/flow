@@ -31,6 +31,9 @@
     --sheet-off-text: #466469;
     --sheet-on-field: #c9d0df;
     --sheet-off-field: #b7dccf;
+    --quiet-fill: #b7dccf;
+    --quiet-text: #3c565b;
+    --on-desk-text: #ffffff;
 
     --shadow-sheet-off:
         inset 0 0 0 1px rgb(6 66 56 / 0.16), 0 1px 2px rgb(6 66 56 / 0.14);
@@ -63,6 +66,9 @@
     --sheet-off: #c9d1e3;
     --sheet-off-text: #4a5876;
     --sheet-off-field: #aeb8ce;
+    --quiet-fill: #aeb8ce;
+    --quiet-text: #3a4663;
+    --on-desk-text: #162442;
 
     --shadow-sheet-off: 0 1px 2px rgb(4 9 20 / 0.4);
     --shadow-sheet-on:
@@ -108,13 +114,14 @@ body {
     --field: var(--sheet-off-field);
     --choice-border: var(--sheet-off-text);
     --choice-fill: var(--sheet-off-text);
-    --sheet-button: var(--sheet-off-text);
-    --sheet-button-text: var(--sheet-off);
+    --sheet-button: var(--quiet-fill);
+    --sheet-button-text: var(--quiet-text);
     transition:
         background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
         color 240ms cubic-bezier(0.16, 1, 0.3, 1),
         box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
         scale 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        rotate 160ms cubic-bezier(0.16, 1, 0.3, 1),
         /* Lifts quickly and lands once */ translate 180ms
             cubic-bezier(0.34, 1.35, 0.64, 1);
 }
@@ -163,6 +170,7 @@ body {
 }
 
 .sheet.is-lifted {
+    rotate: var(--lean, 0deg);
     translate: 0 -6px;
     box-shadow: var(--shadow-sheet-lifted);
 }
@@ -267,37 +275,60 @@ body {
     min-height: 40px;
 }
 
+/* Keeps the calendar button at the far end */
+.date-field::-webkit-datetime-edit {
+    flex: 1;
+}
+
+.date-field::-webkit-calendar-picker-indicator {
+    margin-left: auto;
+}
+
 .date-field::-webkit-date-and-time-value {
     min-height: 1.5em;
     text-align: left;
 }
 
-.date-field:not([data-filled]),
-.date-field:not([data-filled])::-webkit-datetime-edit,
-.date-field:not([data-filled])::-webkit-datetime-edit-fields-wrapper,
-.date-field:not([data-filled])::-webkit-datetime-edit-text,
-.date-field:not([data-filled])::-webkit-datetime-edit-month-field,
-.date-field:not([data-filled])::-webkit-datetime-edit-day-field,
-.date-field:not([data-filled])::-webkit-datetime-edit-year-field {
-    color: #667090;
-    /* Safari paints the blank digits pale unless the fill and opacity are set */
-    -webkit-text-fill-color: #667090;
-    opacity: 1;
+.date-field:not([data-filled], :focus),
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit,
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit-fields-wrapper,
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit-text,
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit-month-field,
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit-day-field,
+.date-field:not([data-filled], :focus)::-webkit-datetime-edit-year-field {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
 }
 
-.sheet:not(.is-on) .date-field:not([data-filled]),
-.sheet:not(.is-on) .date-field:not([data-filled])::-webkit-datetime-edit,
-.sheet:not(.is-on)
-    .date-field:not([data-filled])::-webkit-datetime-edit-fields-wrapper,
-.sheet:not(.is-on) .date-field:not([data-filled])::-webkit-datetime-edit-text,
-.sheet:not(.is-on)
-    .date-field:not([data-filled])::-webkit-datetime-edit-month-field,
-.sheet:not(.is-on)
-    .date-field:not([data-filled])::-webkit-datetime-edit-day-field,
-.sheet:not(.is-on)
-    .date-field:not([data-filled])::-webkit-datetime-edit-year-field {
+.date-hint {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 13.5px;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: #667090;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.sheet:not(.is-on) .date-hint {
     color: var(--sheet-off-text);
-    -webkit-text-fill-color: var(--sheet-off-text);
+}
+
+.date-field:not([data-filled], :focus) + .date-hint {
+    display: block;
+}
+
+/* Number fields without spinners */
+.field[type='number'] {
+    appearance: textfield;
+}
+
+.field[type='number']::-webkit-inner-spin-button,
+.field[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
 }
 
 .desk-ring:focus-visible {
@@ -371,6 +402,7 @@ body {
     }
 
     .sheet.is-lifted {
+        rotate: none;
         translate: none;
     }
 

@@ -22,7 +22,15 @@ export const leaveGhost = (
     node: HTMLElement,
     rect: DOMRect,
     keyframes: Parameters<typeof animate>[1],
-    { duration, zIndex }: { duration: number; zIndex: number }
+    {
+        duration,
+        zIndex,
+        ease = [0.16, 1, 0.3, 1],
+    }: {
+        duration: number;
+        zIndex: number;
+        ease?: [number, number, number, number];
+    }
 ) => {
     const ghost = node.cloneNode(true) as HTMLElement;
     [ghost, ...ghost.querySelectorAll('*')].forEach((element) =>
@@ -39,13 +47,12 @@ export const leaveGhost = (
         right: 'auto',
         bottom: 'auto',
         translate: 'none',
+        transform: '',
         animation: 'none',
         overflow: 'hidden',
         pointerEvents: 'none',
         zIndex: String(zIndex),
     });
     document.body.append(ghost);
-    animate(ghost, keyframes, { duration, ease: [0.16, 1, 0.3, 1] }).then(() =>
-        ghost.remove()
-    );
+    animate(ghost, keyframes, { duration, ease }).then(() => ghost.remove());
 };

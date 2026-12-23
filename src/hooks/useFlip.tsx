@@ -1,6 +1,5 @@
 'use client';
 
-import { animate } from 'motion';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { prefersStill } from '@/utils/ghost';
 import type { PageMotion } from '@/utils/pageMotion';
@@ -102,6 +101,7 @@ export const useFlip = ({
         before.current = null;
 
         const spots = measure(container, attribute);
+        const floor = container.getBoundingClientRect().bottom;
         const still = prefersStill();
         const isReorder =
             spots.length === old.size && spots.every(({ id }) => old.has(id));
@@ -109,10 +109,11 @@ export const useFlip = ({
         spots.forEach(({ id, element, rect, home, index }) => {
             const was = old.get(id);
             if (!was) {
-                if (isOnScreen(home, rect.width)) motion.enter(element);
+                if (isOnScreen(home, rect.width)) motion.enter(element, floor);
                 return;
             }
-            const delta = was.x - home;
+            // Centers, so a chip that changes width still glides from where it was
+            const delta = was.x + was.rect.width / 2 - (home + rect.width / 2);
             const direction =
                 Math.abs(delta) > 1
                     ? Math.sign(delta)
@@ -122,7 +123,7 @@ export const useFlip = ({
             if (still || !isSeen) {
                 // A flight still under way would carry its old offset along
                 if (Math.abs(was.x - was.rect.left) > 1) {
-                    animate(element, { x: 0 }, { duration: 0 });
+                    motion.rest(element);
                 }
                 return;
             }
@@ -133,7 +134,7 @@ export const useFlip = ({
         const ids = new Set(spots.map(({ id }) => id));
         old.forEach(({ element, rect }, id) => {
             if (!ids.has(id) && isOnScreen(rect.left, rect.width)) {
-                motion.leave(element, rect);
+                motion.leave(element, rect, floor);
             }
         });
     }, [order, loaded, isHandled, containerRef, attribute, motion]);

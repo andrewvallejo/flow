@@ -12,8 +12,10 @@ interface SheetScrollOptions {
     selectedId: string;
     source: SelectionSource;
     isDragging: boolean;
-    /** Called with the centered sheet once a swipe settles */
-    onSettle: (id: string) => void;
+    /** Called with the sheet nearest the middle while a swipe moves */
+    onSwipe: (id: string) => void;
+    /** Called once the swipe has come to rest */
+    onSettle: () => void;
 }
 
 /** Keeps the selected sheet and the centered sheet the same, both ways */
@@ -22,12 +24,15 @@ export const useSheetScroll = ({
     selectedId,
     source,
     isDragging,
+    onSwipe,
     onSettle,
 }: SheetScrollOptions) => {
     const rowRef = useRef<HTMLDivElement>(null);
     /** True while a scroll that we started is in flight */
     const isOwnScroll = useRef(false);
     const timer = useRef<number>(undefined);
+    const frame = useRef(0);
+    const isTouching = useRef(false);
     const lastOrder = useRef('');
 
     const center = useCallback((id: string, behavior: ScrollBehavior) => {
@@ -78,23 +83,32 @@ export const useSheetScroll = ({
         return () => observer.disconnect();
     }, [center]);
 
+    const followSwipe = () => {
+        const row = rowRef.current;
+        if (!row) return;
+        const middle = row.scrollLeft + row.clientWidth / 2;
+        const sheets = [...row.querySelectorAll<HTMLElement>('[data-sheet]')];
+        const distance = (sheet: HTMLElement) =>
+            Math.abs(sheet.offsetLeft + sheet.offsetWidth / 2 - middle);
+        const nearest = sheets.sort((a, b) => distance(a) - distance(b))[0];
+        if (nearest?.dataset.sheet) onSwipe(nearest.dataset.sheet);
+    };
+
     const handleScroll = () => {
+        if (!isOwnScroll.current && !isDragging) {
+            cancelAnimationFrame(frame.current);
+            frame.current = requestAnimationFrame(followSwipe);
+        }
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => {
-            const row = rowRef.current;
-            if (!row || isDragging) return;
+            // A finger resting mid-swipe hasn't settled anything
+            if (isDragging || isTouching.current) return;
             if (isOwnScroll.current) {
                 isOwnScroll.current = false;
                 return;
             }
-            const middle = row.scrollLeft + row.clientWidth / 2;
-            const sheets = [
-                ...row.querySelectorAll<HTMLElement>('[data-sheet]'),
-            ];
-            const distance = (sheet: HTMLElement) =>
-                Math.abs(sheet.offsetLeft + sheet.offsetWidth / 2 - middle);
-            const nearest = sheets.sort((a, b) => distance(a) - distance(b))[0];
-            if (nearest?.dataset.sheet) onSettle(nearest.dataset.sheet);
+            followSwipe();
+            onSettle();
         }, SETTLE_MS);
     };
 
@@ -103,7 +117,18 @@ export const useSheetScroll = ({
         isOwnScroll.current = false;
     };
 
+    const touchStart = () => {
+        isTouching.current = true;
+        takeOver();
+    };
+
+    /** Lifting a still finger moves nothing, so settle from here too */
+    const touchEnd = () => {
+        isTouching.current = false;
+        handleScroll();
+    };
+
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    return { rowRef, handleScroll, takeOver };
+    return { rowRef, handleScroll, takeOver, touchStart, touchEnd };
 };
