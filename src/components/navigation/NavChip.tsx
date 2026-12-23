@@ -56,7 +56,7 @@ export function HeldChip({
 }) {
     return (
         <div
-            className={`${box} ${lit} shadow-transient scale-[1.04] -rotate-2 cursor-grabbing gap-2 pl-3 ${
+            className={`${box} ${lit} shadow-transient scale-[1.04] -rotate-2 cursor-grabbing gap-2 pl-3 motion-reduce:scale-100 motion-reduce:rotate-0 ${
                 hasMenuButton ? 'pr-[5px]' : 'pr-3'
             }`}
         >

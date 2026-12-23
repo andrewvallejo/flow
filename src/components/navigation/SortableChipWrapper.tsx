@@ -7,12 +7,15 @@ import type { ChipDrag } from '@/types/navChip';
 export default function SortableChipWrapper({
     id,
     isRaised,
+    isStill,
     children,
 }: {
     /** The page id */
     id: string;
     /** Keeps the selected chip above the fades of a full bar */
     isRaised: boolean;
+    /** Reduced motion: chips snap to their new places */
+    isStill: boolean;
     /** Renders the chip with what it needs to be dragged */
     children: (drag: ChipDrag) => React.ReactNode;
 }) {
@@ -37,7 +40,7 @@ export default function SortableChipWrapper({
             ref={setNodeRef}
             style={{
                 transform: CSS.Translate.toString(transform),
-                transition,
+                transition: isStill ? undefined : transition,
             }}
             className={`relative shrink-0 ${isRaised ? 'z-20' : ''}`}
         >

@@ -113,10 +113,11 @@ body {
         color 240ms cubic-bezier(0.16, 1, 0.3, 1),
         box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
         scale 240ms cubic-bezier(0.16, 1, 0.3, 1),
-        translate 160ms cubic-bezier(0.16, 1, 0.3, 1);
+        /* Lifts quickly and lands once */ translate 180ms
+            cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
-.sheet[data-selected] {
+.sheet.is-on {
     background: var(--sheet-on);
     color: var(--ink);
     box-shadow: var(--shadow-sheet-on);
@@ -138,7 +139,7 @@ body {
     transition: fill 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.sheet[data-selected] .cover-mark {
+.sheet.is-on .cover-mark {
     fill: var(--cover-on);
 }
 
@@ -158,14 +159,14 @@ body {
     animation-duration: 240ms;
 }
 
-.sheet[data-lifted] {
+.sheet.is-lifted {
     translate: 0 -6px;
     box-shadow: var(--shadow-sheet-lifted);
 }
 
 /* The phone keeps its neighbors full size */
 @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
-    .sheet:not([data-selected]) {
+    .sheet:not(.is-on) {
         scale: 0.94;
     }
 }
@@ -183,12 +184,12 @@ body {
     outline: none;
 }
 
-.sheet:not([data-selected]) .field {
+.sheet:not(.is-on) .field {
     background-color: transparent;
     color: inherit;
 }
 
-.sheet:not([data-selected]) .field::-webkit-calendar-picker-indicator {
+.sheet:not(.is-on) .field::-webkit-calendar-picker-indicator {
     opacity: 0.5;
 }
 
@@ -196,7 +197,7 @@ body {
     color: #667090;
 }
 
-.sheet:not([data-selected]) .field::placeholder {
+.sheet:not(.is-on) .field::placeholder {
     color: inherit;
 }
 
@@ -252,6 +253,13 @@ body {
     }
 }
 
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
 @keyframes menu-in {
     from {
         opacity: 0;
@@ -265,4 +273,27 @@ body {
 
 .menu-in {
     animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-in {
+    animation: toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Order snaps and colors fade; nothing slides, lifts or tilts */
+@media (prefers-reduced-motion: reduce) {
+    .sheet {
+        transition:
+            background-color 120ms,
+            color 120ms,
+            box-shadow 120ms;
+    }
+
+    .sheet.is-lifted {
+        translate: none;
+    }
+
+    .menu-in,
+    .toast-in {
+        animation-name: fade-in;
+    }
 }

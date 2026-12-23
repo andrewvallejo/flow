@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLeaveGhost } from '@/hooks/useLeaveGhost';
 import IconLabel from './IconLabel';
 import { CopyIcon } from './icons/CopyIcon';
 import { DeleteIcon } from './icons/DeleteIcon';
@@ -49,6 +50,7 @@ export function SettingsMenu({
     const menuRef = useRef<HTMLDivElement>(null);
     const [place, setPlace] = useState({ left: 0, bottom: 0, origin: 0 });
     const [isCopied, setIsCopied] = useState(false);
+    useLeaveGhost(menuRef, 0.1, 40);
 
     useLayoutEffect(() => {
         const reposition = () => {

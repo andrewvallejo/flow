@@ -62,15 +62,21 @@ export const useSheetScroll = ({
         );
     }, [order, selectedId, source, center]);
 
+    const selected = useRef(selectedId);
+    useEffect(() => {
+        selected.current = selectedId;
+    }, [selectedId]);
+
     useEffect(() => {
         const row = rowRef.current;
         if (!row) return;
+        // Only on a real resize: a fresh observer would cut a smooth scroll short
         const observer = new ResizeObserver(() =>
-            center(selectedId, 'instant')
+            center(selected.current, 'instant')
         );
         observer.observe(row);
         return () => observer.disconnect();
-    }, [selectedId, center]);
+    }, [center]);
 
     const handleScroll = () => {
         window.clearTimeout(timer.current);

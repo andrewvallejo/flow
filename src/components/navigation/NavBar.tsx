@@ -21,14 +21,17 @@ import {
     sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 import Image from 'next/image';
-import { Fragment, useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useChipRow } from '@/hooks/useChipRow';
+import { useFlip } from '@/hooks/useFlip';
 import { useIsNarrow } from '@/hooks/useIsNarrow';
 import type { Pages } from '@/hooks/usePages';
 import { useSettingsMenu } from '@/hooks/useSettingsMenu';
 import type { ChipDrag } from '@/types/navChip';
 import type { Page } from '@/types/page';
 import { focusChip } from '@/utils/focusChip';
+import { chipMotion } from '@/utils/pageMotion';
 import { SettingsMenu } from '../SettingsMenu';
 import Toast from '../Toast';
 import DashedDivider from './DashedDivider';
@@ -49,12 +52,24 @@ export default function NavBar({
     const { loaded, shownPages, selectedId, shownSelectedId, drag } = pages;
     const settings = useSettingsMenu();
     const isNarrow = useIsNarrow();
+    const isStill = useReducedMotion();
     const [focusedId, setFocusedId] = useState<string | null>(null);
     const row = useChipRow({
         selectedId,
         order: pages.pages.map((page) => page.id).join(),
         isDragging: !!drag,
         renaming: pages.renaming,
+    });
+    const tablistRef = useRef<HTMLDivElement>(null);
+    useFlip({
+        containerRef: tablistRef,
+        attribute: 'data-chip',
+        order: pages.pages.map((page) => page.id).join(),
+        loaded,
+        // dnd-kit has already moved the chips by the time a drag lands
+        isHandled: !!drag,
+        beforeChange: pages.beforeChange,
+        motion: chipMotion,
     });
     const sensors = useSensors(
         useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -174,6 +189,7 @@ export default function NavBar({
                 >
                     {loaded && (
                         <div
+                            ref={tablistRef}
                             role="tablist"
                             aria-label="Form pages"
                             onBlur={(e) => {
@@ -243,6 +259,7 @@ export default function NavBar({
                                             )}
                                             <SortableChipWrapper
                                                 id={page.id}
+                                                isStill={!!isStill}
                                                 isRaised={
                                                     page.id === shownSelectedId
                                                 }
@@ -337,7 +354,9 @@ export default function NavBar({
                                         </Fragment>
                                     ))}
                                 </SortableContext>
-                                <DragOverlay>
+                                <DragOverlay
+                                    dropAnimation={isStill ? null : undefined}
+                                >
                                     {held && (
                                         <HeldChip
                                             name={held.name}

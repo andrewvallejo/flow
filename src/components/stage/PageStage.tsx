@@ -1,7 +1,11 @@
 'use client';
 
+import { useCallback, useEffect, useRef } from 'react';
+
 import type { Pages } from '@/hooks/usePages';
+import { useFlip } from '@/hooks/useFlip';
 import { useSheetScroll } from '@/hooks/useSheetScroll';
+import { sheetMotion } from '@/utils/pageMotion';
 import StrokeMark from '../StrokeMark';
 import PageSheet from './PageSheet';
 
@@ -19,6 +23,24 @@ export default function PageStage({
         isDragging: !!drag,
         onSettle: pages.swipeSelect,
     });
+    // After the scroll hook, so the row has re-centered before sheets measure
+    useFlip({
+        containerRef: scroll.rowRef,
+        attribute: 'data-sheet',
+        order: shownPages.map((page) => page.id).join(),
+        loaded,
+        beforeChange: pages.beforeChange,
+        motion: sheetMotion,
+    });
+    const shown = useRef(shownPages);
+    useEffect(() => {
+        shown.current = shownPages;
+    });
+    const { select } = pages;
+    const go = useCallback(
+        (to: number) => select(shown.current[to].id),
+        [select]
+    );
     const isEmpty = loaded && !shownPages.length;
     const emptyButton =
         'desk-ring h-11 cursor-pointer rounded-[10px] px-5 text-sm font-semibold';
@@ -38,12 +60,14 @@ export default function PageStage({
                 {shownPages.map((page, index) => (
                     <PageSheet
                         key={page.id}
-                        page={page}
+                        id={page.id}
+                        name={page.name}
+                        kind={page.kind}
                         index={index}
                         count={shownPages.length}
                         isSelected={page.id === shownSelectedId}
                         isLifted={page.id === drag?.heldId}
-                        onGo={(to) => pages.select(shownPages[to].id)}
+                        onGo={go}
                     />
                 ))}
             </div>

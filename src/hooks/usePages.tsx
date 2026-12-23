@@ -52,7 +52,18 @@ export const usePages = () => {
     const [state, setState] = useState(initialState);
     const stateRef = useRef(state);
 
+    const listeners = useRef(new Set<() => void>());
+
+    /** Lets motion measure the old list before a change is rendered */
+    const beforeChange = useCallback((listener: () => void) => {
+        listeners.current.add(listener);
+        return () => {
+            listeners.current.delete(listener);
+        };
+    }, []);
+
     const update = useCallback((patch: Partial<PagesState>) => {
+        listeners.current.forEach((listener) => listener());
         stateRef.current = { ...stateRef.current, ...patch };
         setState(stateRef.current);
     }, []);
@@ -320,6 +331,7 @@ export const usePages = () => {
 
     return {
         ...state,
+        beforeChange,
         shownPages: (state.drag?.order ?? state.pages).map(draftName),
         shownSelectedId: state.drag?.heldId ?? state.selectedId,
         select,
