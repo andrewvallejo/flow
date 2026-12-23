@@ -3,17 +3,13 @@ import { formName } from '@/utils/samplePages';
 import { UndoIcon } from './icons/UndoIcon';
 import ThemeSwitch from './ThemeSwitch';
 
-const twoDigits = (value: number) => String(value).padStart(2, '0');
-
 export default function Header({
     pages,
 }: {
     /** The shared page state and commands */
     pages: Pages;
 }) {
-    const { loaded, shownPages, shownSelectedId, previous } = pages;
-    const position =
-        shownPages.findIndex((page) => page.id === shownSelectedId) + 1;
+    const { previous } = pages;
     const undoName = previous ? `Undo ${previous.label}` : 'Undo';
     const textButton =
         'desk-ring h-8 cursor-pointer rounded-md px-2 hover:bg-[var(--desk-hover)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
@@ -27,11 +23,6 @@ export default function Header({
                 </span>
             </h1>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
-                {loaded && (
-                    <span className="voice-mono mr-3 text-[var(--desk-muted)]">
-                        {twoDigits(position)} / {twoDigits(shownPages.length)}
-                    </span>
-                )}
                 <ThemeSwitch />
                 <button
                     type="button"

@@ -25,7 +25,7 @@ interface SettingsMenuProps {
     index: number;
     /** How many pages there are */
     count: number;
-    /** Shows the page count and Reset, which the phone header has no room for */
+    /** Shows Reset, which the phone header has no room for */
     hasFooter: boolean;
     onClose: (returnFocus: boolean) => void;
     onRename: () => void;
@@ -211,15 +211,11 @@ export function SettingsMenu({
                 })}
             </div>
             {hasFooter && (
-                <div className="relative mt-1 flex items-center justify-between pt-1 pl-2.5 before:absolute before:inset-x-2.5 before:top-0 before:border-t before:border-[#E3E7F0]">
-                    <span className="voice-mono text-[#667090]">
-                        {String(index + 1).padStart(2, '0')} /{' '}
-                        {String(count).padStart(2, '0')}
-                    </span>
+                <div className="relative mt-1 flex items-center pt-1 before:absolute before:inset-x-2.5 before:top-0 before:border-t before:border-[#E3E7F0]">
                     <button
                         type="button"
                         onClick={onReset}
-                        className="ink-ring h-11 cursor-pointer rounded-md px-2.5 font-semibold"
+                        className="ink-ring h-11 w-full cursor-pointer rounded-md px-2.5 text-left font-semibold"
                     >
                         Reset sample
                     </button>
