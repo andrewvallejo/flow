@@ -38,7 +38,10 @@ const box =
 const lit = 'border-transparent bg-[var(--lit)] text-[#162442]';
 const unlit =
     'border-[var(--bar-line)] bg-[var(--bar)] text-[#AEB9D0] hover:bg-[#1F3157] hover:text-white';
-const nameWidth = 'max-w-[160px] truncate sm:max-w-[200px]';
+/** The lit chip stays narrow enough on a phone for a whole chip on each side */
+const nameWidth = 'max-w-[96px] truncate sm:max-w-[200px]';
+/** On a phone the other chips show only their number; readers get the name */
+const hiddenName = 'max-sm:sr-only sm:max-w-[200px] sm:truncate';
 
 const Position = ({ value }: { value: number }) => (
     <span className="voice-mono">{String(value).padStart(2, '0')}</span>
@@ -61,7 +64,9 @@ export function HeldChip({
             }`}
         >
             <Position value={position} />
-            <span className={nameWidth}>{name}</span>
+            <span className="max-w-[160px] truncate sm:max-w-[200px]">
+                {name}
+            </span>
             {hasMenuButton && (
                 <span className="flex size-7 items-center justify-center">
                     <DotsIcon />
@@ -138,7 +143,9 @@ export default function NavChip({
         <div
             data-chip={page.id}
             data-selected={isSelected ? 'true' : undefined}
-            className={`${box} ${isSelected ? lit : unlit} transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[var(--lit)]`}
+            className={`${box} ${isSelected ? lit : unlit} ${
+                hasMenuButton ? '' : 'max-sm:w-11'
+            } transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[var(--lit)]`}
         >
             <button
                 type="button"
@@ -160,17 +167,19 @@ export default function NavChip({
                     e.preventDefault();
                     if (pointerType.current !== 'touch') onContextMenu();
                 }}
-                className={`flex h-full cursor-pointer touch-manipulation items-center gap-2 rounded-[10px] outline-none select-none [-webkit-touch-callout:none] ${
+                className={`flex h-full cursor-pointer touch-manipulation items-center rounded-[10px] outline-none select-none [-webkit-touch-callout:none] ${
                     !hasMenuButton
-                        ? 'px-3'
+                        ? 'gap-2 max-sm:w-full max-sm:justify-center sm:px-3'
                         : isSelected
-                          ? 'pr-0.5 pl-3 sm:pr-2'
+                          ? 'gap-1.5 pr-0.5 pl-2.5 sm:gap-2 sm:pr-2 sm:pl-3'
                           : // Holds the "⋯" width, centered, while another chip is held
-                            'px-[27px] sm:px-[26.5px]'
+                            'gap-1.5 px-[26px] sm:gap-2 sm:px-[26.5px]'
                 }`}
             >
                 <Position value={position} />
-                <span className={nameWidth}>{page.name}</span>
+                <span className={hasMenuButton ? nameWidth : hiddenName}>
+                    {page.name}
+                </span>
             </button>
             {hasMenuButton && isSelected && (
                 <button

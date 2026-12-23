@@ -18,7 +18,7 @@ export default function GapButton({
             aria-label={label}
             title={label}
             onClick={onClick}
-            className={`group relative flex h-11 w-8 shrink-0 cursor-pointer items-center justify-center outline-none [transition:width_140ms_cubic-bezier(0.16,1,0.3,1)] hover:w-14 focus-visible:w-14 motion-reduce:[transition:none] sm:h-10 ${
+            className={`group relative -mx-0.5 flex h-11 w-6 shrink-0 cursor-pointer items-center justify-center outline-none [transition:width_140ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:[transition:none] sm:mx-0 sm:h-10 sm:w-8 sm:hover:w-14 sm:focus-visible:w-14 ${
                 isHidden ? 'invisible' : ''
             }`}
         >

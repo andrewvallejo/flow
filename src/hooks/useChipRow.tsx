@@ -14,12 +14,15 @@ export const useChipRow = ({
     order,
     isDragging,
     renaming,
+    isNarrow,
 }: {
     selectedId: string;
     /** The saved order of the chips */
     order: string;
     isDragging: boolean;
     renaming: { id: string; draft: string } | null;
+    /** On a phone the row re-centers at once and the chips glide instead */
+    isNarrow: boolean;
 }) => {
     const scrollerRef = useRef<HTMLDivElement>(null);
     const hasCentered = useRef(false);
@@ -59,15 +62,19 @@ export const useChipRow = ({
         [selectedId, updateFades]
     );
 
-    useEffect(() => {
+    const isRenaming = !!renaming;
+    // Before paint, so the chips measure where the row has ended up. Runs
+    // again when a rename ends, as the chip changes width then
+    useLayoutEffect(() => {
         if (isDragging) return;
         const still = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
         ).matches;
-        const behavior = hasCentered.current && !still ? 'smooth' : 'instant';
+        const behavior =
+            hasCentered.current && !still && !isNarrow ? 'smooth' : 'instant';
         if (center(behavior)) hasCentered.current = true;
         else updateFades();
-    }, [order, isDragging, center, updateFades]);
+    }, [order, isDragging, isRenaming, isNarrow, center, updateFades]);
 
     // The field grows as it is typed in; keep all of it, and its halo, in view
     useLayoutEffect(() => {
@@ -83,15 +90,21 @@ export const useChipRow = ({
         updateFades();
     }, [renaming, updateFades]);
 
+    const latest = useRef(center);
+    useEffect(() => {
+        latest.current = center;
+    }, [center]);
+
     useEffect(() => {
         const scroller = scrollerRef.current;
         if (!scroller) return;
-        const observer = new ResizeObserver(() => center('instant'));
+        // Only on a real resize: a fresh observer would cut a smooth scroll short
+        const observer = new ResizeObserver(() => latest.current('instant'));
         observer.observe(scroller);
         // Chip widths change once the font arrives
-        document.fonts.ready.then(() => center('instant'));
+        document.fonts.ready.then(() => latest.current('instant'));
         return () => observer.disconnect();
-    }, [center]);
+    }, []);
 
     return { scrollerRef, fades, updateFades };
 };

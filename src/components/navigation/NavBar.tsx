@@ -41,7 +41,7 @@ import NavNewPage from './NavNewPage';
 import SortableChipWrapper from './SortableChipWrapper';
 
 const fade =
-    'pointer-events-none absolute inset-y-0 z-10 w-6 sm:w-10 from-[var(--bar)] to-transparent';
+    'pointer-events-none absolute inset-y-0 z-10 w-4 sm:w-10 from-[var(--bar)] to-transparent';
 
 export default function NavBar({
     pages,
@@ -59,12 +59,16 @@ export default function NavBar({
         order: pages.pages.map((page) => page.id).join(),
         isDragging: !!drag,
         renaming: pages.renaming,
+        isNarrow,
     });
     const tablistRef = useRef<HTMLDivElement>(null);
     useFlip({
         containerRef: tablistRef,
         attribute: 'data-chip',
-        order: pages.pages.map((page) => page.id).join(),
+        // On a phone the selected chip is wider, so selecting moves the others
+        order:
+            pages.pages.map((page) => page.id).join() +
+            (isNarrow ? `:${selectedId}` : ''),
         loaded,
         // dnd-kit has already moved the chips by the time a drag lands
         isHandled: !!drag,
@@ -160,7 +164,7 @@ export default function NavBar({
             aria-label="Pages"
             className="relative z-20 flex h-[calc(76px+env(safe-area-inset-bottom))] w-full shrink-0 items-center border-t border-[var(--bar-line)] bg-[var(--bar)] pb-[env(safe-area-inset-bottom)] sm:h-[calc(88px+env(safe-area-inset-bottom))]"
         >
-            <div className="flex h-10 shrink-0 items-center gap-2.5 border-r border-[var(--bar-line)] px-3 sm:pr-5 sm:pl-6">
+            <div className="flex h-10 shrink-0 items-center gap-2.5 border-r border-[var(--bar-line)] px-2.5 sm:pr-5 sm:pl-6">
                 <Image
                     src="/mark.svg"
                     alt="Flow"
@@ -202,7 +206,7 @@ export default function NavBar({
                             className="fade-in relative mx-auto flex h-full w-max items-center px-4"
                         >
                             {chips.length > 1 && (
-                                <div className="absolute inset-x-6 inset-y-0">
+                                <div className="absolute inset-x-6 inset-y-0 max-sm:hidden">
                                     <DashedDivider />
                                 </div>
                             )}
@@ -358,13 +362,15 @@ export default function NavBar({
                                     dropAnimation={isStill ? null : undefined}
                                 >
                                     {held && (
-                                        <HeldChip
-                                            name={held.name}
-                                            position={positionOf(held.id)}
-                                            hasMenuButton={
-                                                held.id === selectedId
-                                            }
-                                        />
+                                        <div className="flex justify-center">
+                                            <HeldChip
+                                                name={held.name}
+                                                position={positionOf(held.id)}
+                                                hasMenuButton={
+                                                    held.id === selectedId
+                                                }
+                                            />
+                                        </div>
                                     )}
                                 </DragOverlay>
                             </DndContext>
@@ -379,7 +385,7 @@ export default function NavBar({
                 )}
             </div>
 
-            <div className="flex h-10 shrink-0 items-center border-l border-[var(--bar-line)] px-3 sm:pr-6 sm:pl-4">
+            <div className="flex h-10 shrink-0 items-center border-l border-[var(--bar-line)] px-1.5 sm:pr-6 sm:pl-4">
                 <NavNewPage onClick={() => addPage(chips.length)} />
             </div>
 
