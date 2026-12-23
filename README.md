@@ -22,26 +22,59 @@
 
 ## Features
 
+- **Pages you can see**
+
+    - Every page is a sheet of paper above the bar, in the same order as its chip
+    - Pick a page from the bar, click a sheet, or swipe; the bar and the sheets follow each other
+    - The page is in the URL, so a link opens on it and the browser's Back returns to the last one
+
 - **Add Pages**
 
-    - Use the “Add Page” button to append a new page to the end
-    - Insert a new page between existing ones using the dynamic "+" buttons
+    - Use the “Add page” button to add a page to the end
+    - Insert a page between two others with the "+" in the gap
 
 - **Drag-and-Drop Reordering**
 
-    - Rearrange pages smoothly with intuitive drag-and-drop interaction
+    - Drag a chip and the sheets rearrange while you are still holding it
+    - On a touch screen, hold a chip for a moment before dragging
 
-- **Active Page Highlighting**
+- **Context Menu**
 
-    - The current page is visually emphasized for clear navigation context
+    - **Rename**, **Duplicate**, **Move left**, **Move right**, **Set as first page**, **Copy link** and **Delete**
+    - Open it with "⋯" or a right click
 
-- **Context Menu (UI Only)**
+- **Undo and Saving**
 
-    - Each page includes a menu with options to **Rename**, **Duplicate**, **Copy**, or **Delete**
-    - These actions are currently UI-only (no data persistence)
+    - Undo takes back the last change, and a deleted page can be restored from its notice
+    - Pages are saved in your browser; “Reset sample” brings the sample form back
 
-- **Keyboard Navigation**
-    - Navigate the taskbar using **Tab** and **Enter** for accessibility and speed
+- **Day and Night**
+
+    - Starts from your system setting and remembers your choice
+
+---
+
+## Keyboard
+
+| Key | Does |
+| --- | --- |
+| `←` `→`, `Home`, `End` | Move between pages in the bar |
+| `Enter` | Show the focused page |
+| `Space` | Pick up a page; arrows move it, `Space` drops it, `Esc` cancels |
+| `Alt` + `←` `→` | Move the page one place |
+| `F2` | Rename (`Enter` saves, `Esc` cancels) |
+| `Delete` or `Backspace` | Delete the page |
+| `Shift` + `F10` | Open the page menu |
+| `⌘` / `Ctrl` + `Z` | Undo |
+
+---
+
+## How It's Built
+
+One hook, `usePages`, owns the pages, the selection, undo, saving and history.
+The bar, the sheets, the menu and the keyboard all call the same commands, so they can't disagree.
+dnd-kit moves the chips and Motion moves the paper, measured on screen so the sheet you hold stays put.
+The sample form is a made-up pottery studio; its fields can be typed in but are not saved.
 
 ---
 
@@ -83,7 +116,7 @@ pnpm dev
 
 Flow was created as part of a take-home assessment. The goal was to build a dynamic task bar where users can create pages in multiple ways and reorder them via drag and drop. Functionality of the settings was not a requirement.
 
-<sup>It demonstrates interactive UI patterns without backend integration. All functionality is handled client-side using in-memory state, so changes are lost on page refresh.</sup>
+<sup>It demonstrates interactive UI patterns without backend integration. All functionality is handled client-side, and pages are saved in the browser's local storage.</sup>
 
 </div>
 
