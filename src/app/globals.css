@@ -1,38 +1,223 @@
 @import 'tailwindcss';
 
+/* The colours come from the Flow mark: its disc, wedge, bands and field */
 :root {
-    /* Colors */
-    --color-background-primary: #162442;
-    --color-background-secondary: #ffffff;
-    --color-border: #e1e1e1;
-    --color-button-hover: #dadce0;
-    --color-button-primary: #ebedf0;
-    --color-button-secondary: #ffffff;
-    --color-chip-default: #e5e6e9;
-    --color-chip-focus: rgba(47, 114, 226, 0.25);
-    --color-dash: #c0c0c0;
-    --color-icon-active: #f59d0e;
-    --color-icon-delete: #ef494f;
-    --color-icon-flag: #2f72e2;
-    --color-icon-inactive: #8c93a1;
-    --color-icon-menu: #9da4b2;
-    --color-navbar-background: #f9fafb;
-    --color-text-default: #1a1a1a;
-    --color-text-inactive: #677289;
+    color-scheme: light dark;
 
-    /* Shadows */
-    --shadow-active:
-        0px 1px 1px rgba(0, 0, 0, 0.02), 0px 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow-focus:
-        0px 0px 0px 1.5px rgba(47, 114, 226, 0.25),
-        0px 1px 1px rgba(0, 0, 0, 0.02), 0px 1px 3px rgba(0, 0, 0, 0.04);
+    --desk: #ffd66f;
+    --desk-wedge: #ffc739;
+    --desk-band-a: #ffe090;
+    --desk-band-b: #ffe6a4;
+    --desk-text: #162442;
+    --desk-muted: #4a5573;
+    --desk-ring: #162442;
+    --desk-hover: rgb(22 36 66 / 0.08);
+
+    --bar: #162442;
+    --bar-line: #33446b;
+
+    --ink: #162442;
+    --float: #ffffff;
+    --row-hover: #eef1f7;
+    --danger: #c7362f;
+
+    --sheet-on: #ffffff;
+    --sheet-off: #fff5db;
+    --sheet-off-text: #667090;
+    --sheet-on-field: #c9d0df;
+    --sheet-off-field: #eadfbb;
+
+    --shadow-sheet-off:
+        inset 0 0 0 1px rgb(140 84 0 / 0.16), 0 1px 2px rgb(140 84 0 / 0.14);
+    --shadow-sheet-on:
+        0 1px 1px rgb(140 84 0 / 0.1), 0 22px 44px -18px rgb(140 84 0 / 0.38);
+    --shadow-sheet-lifted:
+        0 2px 2px rgb(140 84 0 / 0.1), 0 44px 72px -24px rgb(140 84 0 / 0.46);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --desk: #162442;
+        --desk-wedge: #111c35;
+        --desk-band-a: #1a2b4e;
+        --desk-band-b: #1f3157;
+        --desk-text: #eef1f7;
+        --desk-muted: #93a0b8;
+        --desk-ring: #ffd66f;
+        --desk-hover: rgb(238 241 247 / 0.1);
+
+        --bar: #0e182e;
+        --float: #f4f6fb;
+
+        --sheet-on: #f4f6fb;
+        --sheet-off: #c9d1e3;
+        --sheet-off-text: #4a5876;
+        --sheet-off-field: #aeb8ce;
+
+        --shadow-sheet-off: 0 1px 2px rgb(4 9 20 / 0.4);
+        --shadow-sheet-on:
+            0 1px 1px rgb(4 9 20 / 0.3), 0 22px 44px -18px rgb(4 9 20 / 0.65);
+        --shadow-sheet-lifted:
+            0 2px 2px rgb(4 9 20 / 0.3), 0 44px 72px -24px rgb(4 9 20 / 0.75);
+    }
 }
 
 body {
-    background: var(--color-background-primary);
-    color: var(--color-text-default);
-    font-weight: 500;
+    background: var(--desk);
+    color: var(--desk-text);
     overflow: hidden;
-    font-family: 'Inter', sans-serif;
-    font-size: text-sm;
+    font-family: var(--font-recursive), system-ui, sans-serif;
+    font-variation-settings:
+        'MONO' 0,
+        'CASL' 0;
+}
+
+/* Recursive speaks in three voices: plain (above), mono and casual */
+.voice-mono {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    font-variation-settings:
+        'MONO' 1,
+        'CASL' 0;
+}
+
+.voice-casual {
+    font-weight: 800;
+    font-variation-settings:
+        'MONO' 0,
+        'CASL' 1;
+}
+
+.sheet {
+    color-scheme: light;
+    transform-origin: 50% 100%;
+    background: var(--sheet-off);
+    color: var(--sheet-off-text);
+    box-shadow: var(--shadow-sheet-off);
+    cursor: pointer;
+    --field: var(--sheet-off-field);
+    --sheet-button: var(--sheet-off-text);
+    --sheet-button-text: var(--sheet-off);
+    transition:
+        background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        scale 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        translate 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet[data-selected] {
+    background: var(--sheet-on);
+    color: var(--ink);
+    box-shadow: var(--shadow-sheet-on);
+    cursor: auto;
+    --field: var(--sheet-on-field);
+    --sheet-button: var(--ink);
+    --sheet-button-text: #ffffff;
+}
+
+.sheet[data-lifted] {
+    translate: 0 -6px;
+    box-shadow: var(--shadow-sheet-lifted);
+}
+
+/* The phone keeps its neighbours full size */
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+    .sheet:not([data-selected]) {
+        scale: 0.94;
+    }
+}
+
+.field {
+    height: 40px;
+    width: 100%;
+    border: 1.5px solid var(--field);
+    border-radius: 6px;
+    background-color: #ffffff;
+    padding: 0 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 400;
+    outline: none;
+}
+
+.sheet:not([data-selected]) .field {
+    background-color: transparent;
+    color: inherit;
+}
+
+.sheet:not([data-selected]) .field::-webkit-calendar-picker-indicator {
+    opacity: 0.5;
+}
+
+.field::placeholder {
+    color: #667090;
+}
+
+.field:focus-visible {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px #ffd66f;
+}
+
+.select-field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23162442' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+}
+
+.sheet input[type='radio'],
+.sheet input[type='checkbox'] {
+    accent-color: var(--ink);
+}
+
+.desk-ring:focus-visible {
+    outline: 2px solid var(--desk-ring);
+    outline-offset: 2px;
+}
+
+.bar-ring:focus-visible {
+    outline: 2px solid #ffd66f;
+    outline-offset: 2px;
+}
+
+.ink-ring:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+.shadow-transient {
+    box-shadow:
+        0 0 0 1px rgb(22 36 66 / 0.12),
+        0 12px 32px -8px rgb(4 9 20 / 0.45);
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
+}
+
+.fade-in {
+    animation: fade-in 120ms ease-out;
+}
+
+.menu-in {
+    animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
