@@ -53,7 +53,7 @@ function PageSheet({
                 <CoverArt kind={kind} />
                 <div
                     inert={!isSelected}
-                    className="relative flex h-full flex-col p-6 [content-visibility:auto] sm:p-10"
+                    className="relative flex h-full flex-col p-6 sm:p-10"
                 >
                     <span className="voice-mono">
                         {twoDigits(index + 1)} / {twoDigits(count)}
