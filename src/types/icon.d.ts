@@ -1,5 +1,3 @@
-import { Icons } from '@/components/icons';
-
 /**
  * Represents an icon with optional dimensions and color
  *
@@ -12,23 +10,3 @@ export interface IconProps {
     height?: number;
     color?: string;
 }
-
-/**
- * Derives the type from the icon components
- *
- * This type is used to ensure that predefined icon
- * can be referenced dynamically throughout the app.
- */
-export type IconName = keyof typeof Icons;
-
-/** A union of all available icons */
-export type IconType =
-    | 'checkmark'
-    | 'copy'
-    | 'duplicate'
-    | 'drag'
-    | 'file'
-    | 'flag'
-    | 'info'
-    | 'plus'
-    | 'rename';

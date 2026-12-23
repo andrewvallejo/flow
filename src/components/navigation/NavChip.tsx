@@ -1,115 +1,192 @@
 'use client';
 
-import IconLabel from '@/components/IconLabel';
-import { DragIcon } from '../icons/DragIcon';
-import { useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { MAX_NAME_LENGTH } from '@/hooks/usePages';
+import type { ChipDrag } from '@/types/navChip';
+import type { Page } from '@/types/page';
+import { DotsIcon } from '../icons/DotsIcon';
 
 interface NavChipProps {
-    /** Unique identifier for the chip */
-    chipId?: string;
-    /** Text label displayed on the chip */
-    label?: string;
-    /** Text label displayed on the chip */
-    variant?: 'primary' | 'secondary';
-    /** Event listeners for drag functionality */
-    dragListeners?: React.HTMLAttributes<HTMLElement>;
-    /** Indicates whether the chip is currently being dragged */
-    isDragging?: boolean;
-    /** Indicates whether the settings menu of this chip is open */
-    isSettingsOpen?: boolean;
-    /** A callback handler for creating a new chip */
-    onClick?: (position: number) => void;
-    /** A callback handler for opening or closing the settings of the active chip */
-    onSettingsClick?: (chipId: string, chip: HTMLElement) => void;
-    /** Content to be rendered inside the chip */
-    children: React.ReactNode;
+    /** The page this chip stands for */
+    page: Page;
+    /** Shown position, starting at 1 */
+    position: number;
+    /** Lit: the page whose sheet is in the light */
+    isSelected: boolean;
+    /** Keeps room for "⋯", so the chip holds its width during a drag */
+    hasMenuButton: boolean;
+    /** Whether the menu is open */
+    isMenuOpen: boolean;
+    /** Whether Tab lands on this chip */
+    isTabStop: boolean;
+    /** The name being typed, when this chip is being renamed */
+    draft: string | null;
+    drag: ChipDrag;
+    onSelect: () => void;
+    onStartRename: () => void;
+    onDraftChange: (draft: string) => void;
+    /** `fromKeyboard` asks for focus to return to the chip */
+    onFinishRename: (save: boolean, fromKeyboard: boolean) => void;
+    onToggleMenu: () => void;
+    onContextMenu: () => void;
+    onKeyDown: (e: React.KeyboardEvent) => void;
+    onFocus: () => void;
+}
+
+const box =
+    'relative flex h-11 items-center rounded-[10px] border text-sm font-medium whitespace-nowrap sm:h-10';
+const lit = 'border-transparent bg-[#FFD66F] text-[#162442]';
+const unlit =
+    'border-[var(--bar-line)] bg-[var(--bar)] text-[#AEB9D0] hover:bg-[#1F3157] hover:text-white';
+const nameWidth = 'max-w-[160px] truncate sm:max-w-[200px]';
+
+const Position = ({ value }: { value: number }) => (
+    <span className="voice-mono">{String(value).padStart(2, '0')}</span>
+);
+
+/** The copy of a chip that follows the pointer */
+export function HeldChip({
+    name,
+    position,
+    hasMenuButton,
+}: {
+    name: string;
+    position: number;
+    hasMenuButton: boolean;
+}) {
+    return (
+        <div
+            className={`${box} ${lit} shadow-transient scale-[1.04] -rotate-2 cursor-grabbing gap-2 pl-3 ${
+                hasMenuButton ? 'pr-[5px]' : 'pr-3'
+            }`}
+        >
+            <Position value={position} />
+            <span className={nameWidth}>{name}</span>
+            {hasMenuButton && (
+                <span className="flex size-7 items-center justify-center">
+                    <DotsIcon />
+                </span>
+            )}
+        </div>
+    );
 }
 
 export default function NavChip({
-    chipId = '',
-    label = '',
-    variant = 'primary',
-    dragListeners,
-    isDragging,
-    isSettingsOpen,
-    onClick,
-    onSettingsClick,
-    children,
+    page,
+    position,
+    isSelected,
+    hasMenuButton,
+    isMenuOpen,
+    isTabStop,
+    draft,
+    drag,
+    onSelect,
+    onStartRename,
+    onDraftChange,
+    onFinishRename,
+    onToggleMenu,
+    onContextMenu,
+    onKeyDown,
+    onFocus,
 }: NavChipProps) {
-    const [isHovered, setIsHovered] = useState(false);
-
-    const chipRef = useRef<HTMLButtonElement>(null);
-
-    const searchParams = useSearchParams();
-    const router = useRouter();
-
-    const activeChip = searchParams.get('chip');
-    const isActive = (activeChip ?? '1') === chipId;
-
-    const handleChipClick = () => {
-        if (!isActive) {
-            onClick?.(Number(chipId));
-            const params = new URLSearchParams(searchParams.toString());
-            params.set('chip', chipId);
-            router.push(`?${params.toString()}`);
-        } else if (chipRef.current) {
-            onSettingsClick?.(chipId, chipRef.current);
-        }
-    };
+    const inputRef = useRef<HTMLInputElement>(null);
+    /** A long press on touch also asks for a context menu; that one is a drag */
+    const pointerType = useRef('mouse');
+    const isRenaming = draft !== null;
 
     useEffect(() => {
-        if (isActive) {
-            chipRef.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'nearest',
-                inline: 'nearest',
-            });
-        }
-    }, [isActive]);
+        if (!isRenaming) return;
+        inputRef.current?.focus({ preventScroll: true });
+        inputRef.current?.select();
+    }, [isRenaming]);
+
+    if (isRenaming) {
+        return (
+            <div
+                data-chip={page.id}
+                data-selected="true"
+                className={`${box} gap-2 border-transparent bg-white pr-[41px] pl-3 text-[#162442] ring-[3px] ring-[#FFD66F]`}
+            >
+                <Position value={position} />
+                <span className="relative block max-w-[240px] min-w-12">
+                    <span
+                        aria-hidden="true"
+                        className="invisible block overflow-hidden pr-0.5 whitespace-pre"
+                    >
+                        {draft || ' '}
+                    </span>
+                    <input
+                        ref={inputRef}
+                        aria-label="Page name"
+                        value={draft}
+                        maxLength={MAX_NAME_LENGTH}
+                        onChange={(e) => onDraftChange(e.target.value)}
+                        onBlur={() => onFinishRename(true, false)}
+                        onKeyDown={(e) => {
+                            if (e.key !== 'Enter' && e.key !== 'Escape') return;
+                            e.preventDefault();
+                            onFinishRename(e.key === 'Enter', true);
+                        }}
+                        className="absolute inset-0 w-full bg-transparent outline-none"
+                    />
+                </span>
+            </div>
+        );
+    }
 
     return (
-        <div className="relative z-10 shrink-0">
+        <div
+            data-chip={page.id}
+            data-selected={isSelected ? 'true' : undefined}
+            className={`${box} ${isSelected ? lit : unlit} transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[#FFD66F]`}
+        >
             <button
-                ref={chipRef}
                 type="button"
-                onClick={handleChipClick}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                className={`flex w-full cursor-pointer scroll-mx-10 items-center justify-stretch rounded-lg border whitespace-nowrap ${
-                    variant === 'primary'
-                        ? 'bg-[var(--color-button-primary)]'
-                        : 'bg-[var(--color-button-secondary)]'
-                } px-[0.25rem] py-[.4rem] transition-all duration-100 ease-in focus:shadow-[var(--shadow-focus)] focus:ring-[var(--color-icon-flag)] focus:outline-[.5px] ${
-                    isActive
-                        ? 'border-transparent bg-[var(--color-button-secondary)] shadow-[var(--shadow-active)]'
-                        : 'border-[var(--color-border)] text-[var(--color-text-inactive)] hover:bg-[var(--color-button-hover)]'
+                ref={drag.ref}
+                {...drag.attributes}
+                {...drag.listeners}
+                role="tab"
+                aria-selected={isSelected}
+                tabIndex={isTabStop ? 0 : -1}
+                title={page.name}
+                onClick={onSelect}
+                onDoubleClick={onStartRename}
+                onFocus={onFocus}
+                onKeyDown={onKeyDown}
+                onPointerDownCapture={(e) => {
+                    pointerType.current = e.pointerType;
+                }}
+                onContextMenu={(e) => {
+                    e.preventDefault();
+                    if (pointerType.current !== 'touch') onContextMenu();
+                }}
+                className={`flex h-full cursor-pointer touch-manipulation items-center gap-2 rounded-[10px] outline-none select-none [-webkit-touch-callout:none] ${
+                    !hasMenuButton
+                        ? 'px-3'
+                        : isSelected
+                          ? 'pr-2 pl-3'
+                          : // Holds the "⋯" width, centred, while another chip is held
+                            'px-[26.5px]'
                 }`}
             >
-                <IconLabel label={label} variant={variant}>
-                    {children}
-                </IconLabel>
-                {isActive && variant !== 'secondary' && (
-                    <span
-                        {...dragListeners}
-                        className="ml-1 cursor-grab touch-none focus:outline-none"
-                        role="button"
-                        tabIndex={-1}
-                    >
-                        <DragIcon
-                            color={
-                                isSettingsOpen
-                                    ? 'var(--color-icon-flag)'
-                                    : isHovered
-                                      ? 'var(--color-chip-focus)'
-                                      : isDragging
-                                        ? 'var(--color-icon-active)'
-                                        : ''
-                            }
-                        />
-                    </span>
-                )}
+                <Position value={position} />
+                <span className={nameWidth}>{page.name}</span>
             </button>
+            {hasMenuButton && isSelected && (
+                <button
+                    type="button"
+                    aria-label={`Options for ${page.name}`}
+                    aria-haspopup="menu"
+                    aria-expanded={isMenuOpen}
+                    tabIndex={0}
+                    onClick={onToggleMenu}
+                    className={`ink-ring relative mr-[5px] flex size-7 cursor-pointer items-center justify-center rounded-md after:absolute after:-inset-y-2 after:-right-1 after:left-0 hover:bg-[#162442]/10 ${
+                        isMenuOpen ? 'bg-[#162442]/10' : ''
+                    }`}
+                >
+                    <DotsIcon />
+                </button>
+            )}
         </div>
     );
 }

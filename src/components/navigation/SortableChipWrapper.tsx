@@ -1,77 +1,56 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
 import { CSS } from '@dnd-kit/utilities';
-import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 import { useSortable } from '@dnd-kit/sortable';
+import type { ChipDrag } from '@/types/navChip';
 
 export default function SortableChipWrapper({
     id,
+    isRaised,
     children,
 }: {
-    /** The chip Id */
+    /** The page id */
     id: string;
-    /** The chip component that will be rendered inside the sortable wrapper */
-    children: React.ReactElement<{
-        dragListeners?: SyntheticListenerMap;
-        isDragging?: boolean;
-    }>;
+    /** Keeps the selected chip above the fades of a full bar */
+    isRaised: boolean;
+    /** Renders the chip with what it needs to be dragged */
+    children: (drag: ChipDrag) => React.ReactNode;
 }) {
     const {
         attributes,
         listeners,
         setNodeRef,
+        setActivatorNodeRef,
         transform,
         transition,
         isDragging,
     } = useSortable({
         id,
         transition: {
-            duration: 500,
-            easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+            duration: 220,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
         },
     });
 
-    const nodeRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const node = nodeRef.current;
-        if (!node) return;
-
-        if (isDragging) {
-            const { width, height } = node.getBoundingClientRect();
-            node.style.width = `${width}px`;
-            node.style.height = `${height}px`;
-        } else {
-            node.style.removeProperty('width');
-            node.style.removeProperty('height');
-        }
-    }, [isDragging]);
-
     return (
         <div
-            ref={(el) => {
-                nodeRef.current = el;
-                setNodeRef(el);
-            }}
+            ref={setNodeRef}
             style={{
-                transform: CSS.Transform.toString(transform),
+                transform: CSS.Translate.toString(transform),
                 transition,
-                zIndex: isDragging ? 50 : 'auto',
             }}
-            {...attributes}
-            className={`inline-flex shrink-0 items-center justify-center ${
-                isDragging ? 'pointer-events-none' : ''
-            }`}
-            aria-describedby="DndDescribedBy-0"
-            tabIndex={-1}
+            className={`relative shrink-0 ${isRaised ? 'z-20' : ''}`}
         >
-            <div className="h-full min-w-[6.5rem]">
-                {React.cloneElement(children, {
-                    dragListeners: listeners,
-                    isDragging,
+            <div className={isDragging ? 'opacity-0' : ''}>
+                {children({
+                    ref: setActivatorNodeRef,
+                    attributes,
+                    listeners,
                 })}
             </div>
+            {isDragging && (
+                <div className="pointer-events-none absolute inset-0 rounded-[10px] border-[1.5px] border-dashed border-[#F59D0E] bg-[var(--bar)]" />
+            )}
         </div>
     );
 }

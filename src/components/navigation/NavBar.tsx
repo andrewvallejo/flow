@@ -1,158 +1,405 @@
 'use client';
 
-import DashedDivider from './DashedDivider';
-import NavChip from './NavChip';
-import NavNewPage from './NavNewPage';
-import SortableChipWrapper from './SortableChipWrapper';
-import {
-    arrayMove,
-    horizontalListSortingStrategy,
-    SortableContext,
-} from '@dnd-kit/sortable';
 import {
     closestCenter,
     DndContext,
+    DragOverlay,
+    KeyboardSensor,
     MeasuringStrategy,
-    PointerSensor,
+    MouseSensor,
+    TouchSensor,
     useSensor,
     useSensors,
 } from '@dnd-kit/core';
-import type { DragEndEvent } from '@dnd-kit/core';
 import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
-import { NavChipConfig } from '@/types/navChip';
-import { navChipsConfig } from '@/utils/navChipsConfig';
-import { PlusIcon } from '../icons/PlusIcon';
-import { SettingsMenu } from '../SettingsMenu';
-import { useNavChip } from '@/hooks/useNavChip';
-import { useRouter, useSearchParams } from 'next/navigation';
+import {
+    horizontalListSortingStrategy,
+    SortableContext,
+    sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable';
+import Image from 'next/image';
+import { Fragment, useEffect, useState } from 'react';
+import { useChipRow } from '@/hooks/useChipRow';
+import { useIsNarrow } from '@/hooks/useIsNarrow';
+import type { Pages } from '@/hooks/usePages';
 import { useSettingsMenu } from '@/hooks/useSettingsMenu';
-import { useState } from 'react';
+import type { ChipDrag } from '@/types/navChip';
+import type { Page } from '@/types/page';
+import { focusChip } from '@/utils/focusChip';
+import { SettingsMenu } from '../SettingsMenu';
+import Toast from '../Toast';
+import DashedDivider from './DashedDivider';
+import GapButton from './GapButton';
+import NavChip, { HeldChip } from './NavChip';
+import NavNewPage from './NavNewPage';
+import SortableChipWrapper from './SortableChipWrapper';
 
-export default function NavBar() {
-    const [navItems, setNavItems] = useState<NavChipConfig[]>(navChipsConfig);
+const fade =
+    'pointer-events-none absolute inset-y-0 z-10 w-6 sm:w-10 from-[var(--bar)] to-transparent';
 
-    const navChips = useNavChip(navItems);
+export default function NavBar({
+    pages,
+}: {
+    /** The shared page state and commands */
+    pages: Pages;
+}) {
+    const { loaded, shownPages, selectedId, shownSelectedId, drag } = pages;
     const settings = useSettingsMenu();
-    const sensors = useSensors(useSensor(PointerSensor));
-    const router = useRouter();
-    const searchParams = useSearchParams();
+    const isNarrow = useIsNarrow();
+    const [focusedId, setFocusedId] = useState<string | null>(null);
+    const row = useChipRow({
+        selectedId,
+        order: pages.pages.map((page) => page.id).join(),
+        isDragging: !!drag,
+    });
+    const sensors = useSensors(
+        useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+        useSensor(TouchSensor, {
+            activationConstraint: { delay: 220, tolerance: 8 },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+            keyboardCodes: {
+                start: ['Space'],
+                end: ['Space', 'Enter'],
+                cancel: ['Escape'],
+            },
+        })
+    );
 
-    const draggableChips = navChips
-        .filter((chip) => chip.variant !== 'new')
-        .map((c) => c.chipId ?? '');
+    const { openChipId, close } = settings;
 
-    const updateNavItems = (position: number) => {
-        setNavItems((prev) => {
-            const updateNavItems = [...prev];
-            updateNavItems.splice(position, 0, {
-                type: 'file',
-                label: 'New Page',
-                variant: 'new',
-            } as NavChipConfig);
-            return updateNavItems;
-        });
+    // The menu belongs to the selected chip, so it leaves with the selection
+    useEffect(() => {
+        if (openChipId && openChipId !== selectedId) close();
+    }, [openChipId, selectedId, close]);
+
+    /** The list in its saved order; dnd-kit moves the chips while dragging */
+    const chips = pages.pages;
+    const positionOf = (id: string) =>
+        shownPages.findIndex((page) => page.id === id) + 1;
+    const nameOf = (page: Page) =>
+        shownPages.find((p) => p.id === page.id)?.name ?? page.name;
+    const openIndex = chips.findIndex((page) => page.id === openChipId);
+    const held = chips.find((page) => page.id === drag?.heldId);
+    const tabStop = chips.some((page) => page.id === focusedId)
+        ? focusedId
+        : shownSelectedId;
+
+    const addPage = (index: number) => {
+        close();
+        pages.insert(index);
     };
 
-    const handleDragEnd = ({ active, over }: DragEndEvent) => {
-        if (!over || active.id === over.id) return;
+    const movePage = (id: string, to: number) => {
+        pages.move(id, to);
+        focusChip(id);
+    };
 
-        const ids = navChips
-            .filter((c) => c.variant !== 'new')
-            .map((c) => c.chipId ?? '');
+    const removePage = (id: string) => focusChip(pages.remove(id));
 
-        const oldIndex = ids.findIndex((id) => id === active.id);
-        const newIndex = ids.findIndex((id) => id === over.id);
+    const handleKeyDown = (
+        e: React.KeyboardEvent,
+        page: Page,
+        index: number,
+        chipDrag: ChipDrag
+    ) => {
+        if (drag) return;
+        if (e.code === 'Space') {
+            chipDrag.listeners?.onKeyDown?.(e);
+            return;
+        }
 
-        if (oldIndex !== -1 && newIndex !== -1) {
-            setNavItems((prev) => arrayMove(prev, oldIndex, newIndex));
-
-            const params = new URLSearchParams(searchParams.toString());
-            params.set('chip', (newIndex + 1).toString());
-            router.push(`?${params.toString()}`);
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (step && e.altKey) {
+            e.preventDefault();
+            movePage(page.id, index + step);
+        } else if (step || e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            const to =
+                e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? chips.length - 1
+                      : index + (step ?? 0);
+            if (chips[to]) focusChip(chips[to].id);
+        } else if (e.key === 'F2') {
+            e.preventDefault();
+            pages.startRename(page.id);
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault();
+            removePage(page.id);
+        } else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+            e.preventDefault();
+            pages.select(page.id);
+            settings.open(page.id);
         }
     };
 
     return (
         <nav
-            ref={settings.navRef}
-            className="relative flex h-20 w-full bg-[var(--color-navbar-background)]"
+            aria-label="Pages"
+            className="relative z-20 flex h-[calc(76px+env(safe-area-inset-bottom))] w-full shrink-0 items-center border-t border-[var(--bar-line)] bg-[var(--bar)] pb-[env(safe-area-inset-bottom)] sm:h-[calc(88px+env(safe-area-inset-bottom))]"
         >
-            <div className="relative flex max-w-full items-center pr-4">
-                <DashedDivider />
+            <div className="flex h-10 shrink-0 items-center gap-2.5 border-r border-[var(--bar-line)] px-3 sm:pr-5 sm:pl-6">
+                <Image
+                    src="/flow.svg"
+                    alt="Flow"
+                    width={32}
+                    height={32}
+                    draggable="false"
+                    className="size-7 sm:size-8"
+                />
+                <span
+                    aria-hidden="true"
+                    className="voice-casual hidden text-lg text-[#EEF1F7] sm:inline"
+                >
+                    Flow
+                </span>
+            </div>
+
+            <div className="relative h-full min-w-0 flex-1">
                 <div
-                    onScroll={settings.reposition}
+                    ref={row.scrollerRef}
+                    onScroll={row.updateFades}
                     onWheel={(e) => {
                         // Let a regular mouse wheel scroll the bar sideways
                         if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
                     }}
-                    className="flex h-full min-w-0 items-center overflow-x-auto pl-4 [scrollbar-width:thin]"
+                    className="no-scrollbar flex h-full items-center overflow-x-auto overflow-y-hidden"
                 >
-                    <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        modifiers={[restrictToHorizontalAxis]}
-                        onDragStart={settings.close}
-                        onDragEnd={handleDragEnd}
-                        measuring={{
-                            droppable: {
-                                strategy: MeasuringStrategy.Always,
-                            },
-                        }}
-                    >
-                        <SortableContext
-                            items={draggableChips}
-                            strategy={horizontalListSortingStrategy}
-                        >
-                            {navChips.map((item, index) => {
-                                if (item.variant === 'new') {
-                                    return (
-                                        <NavNewPage
-                                            key={`new-${index}`}
-                                            position={index}
-                                            onClick={updateNavItems}
-                                        />
-                                    );
+                    {loaded && (
+                        <div
+                            role="tablist"
+                            aria-label="Form pages"
+                            onBlur={(e) => {
+                                if (
+                                    !e.currentTarget.contains(e.relatedTarget)
+                                ) {
+                                    setFocusedId(null);
                                 }
-                                return (
-                                    <SortableChipWrapper
-                                        key={item.chipId}
-                                        id={item.chipId ?? ''}
-                                    >
-                                        <NavChip
-                                            chipId={item.chipId}
-                                            label={item.label}
-                                            variant={item.variant}
-                                            isSettingsOpen={
-                                                settings.openChipId ===
-                                                item.chipId
+                            }}
+                            className="fade-in relative mx-auto flex h-full w-max items-center px-4"
+                        >
+                            {chips.length > 1 && (
+                                <div className="absolute inset-x-6 inset-y-0">
+                                    <DashedDivider />
+                                </div>
+                            )}
+                            <DndContext
+                                id="pages"
+                                sensors={sensors}
+                                collisionDetection={closestCenter}
+                                modifiers={[restrictToHorizontalAxis]}
+                                accessibility={{
+                                    // Moves are read out by our own live region
+                                    announcements: {
+                                        onDragStart: () => undefined,
+                                        onDragOver: () => undefined,
+                                        onDragEnd: () => undefined,
+                                        onDragCancel: () => undefined,
+                                    },
+                                    screenReaderInstructions: {
+                                        draggable:
+                                            'Press Space to pick up a page, arrow keys to move it, Space to drop it, Escape to cancel.',
+                                    },
+                                }}
+                                measuring={{
+                                    droppable: {
+                                        strategy: MeasuringStrategy.Always,
+                                    },
+                                }}
+                                onDragStart={({ active }) => {
+                                    close();
+                                    pages.startDrag(String(active.id));
+                                }}
+                                onDragOver={({ over }) => {
+                                    if (over) pages.dragOver(String(over.id));
+                                }}
+                                onDragEnd={() => pages.endDrag(true)}
+                                onDragCancel={() => pages.endDrag(false)}
+                            >
+                                <SortableContext
+                                    items={chips.map((page) => page.id)}
+                                    strategy={horizontalListSortingStrategy}
+                                >
+                                    {chips.map((page, index) => (
+                                        <Fragment key={page.id}>
+                                            {index > 0 && (
+                                                <GapButton
+                                                    label={`Insert page between ${chips[index - 1].name} and ${page.name}`}
+                                                    isHidden={!!drag}
+                                                    onClick={() =>
+                                                        addPage(index)
+                                                    }
+                                                />
+                                            )}
+                                            <SortableChipWrapper
+                                                id={page.id}
+                                                isRaised={
+                                                    page.id === shownSelectedId
+                                                }
+                                            >
+                                                {(chipDrag) => (
+                                                    <NavChip
+                                                        page={{
+                                                            ...page,
+                                                            name: nameOf(page),
+                                                        }}
+                                                        position={positionOf(
+                                                            page.id
+                                                        )}
+                                                        isSelected={
+                                                            page.id ===
+                                                            shownSelectedId
+                                                        }
+                                                        hasMenuButton={
+                                                            page.id ===
+                                                            selectedId
+                                                        }
+                                                        isMenuOpen={
+                                                            page.id ===
+                                                            openChipId
+                                                        }
+                                                        isTabStop={
+                                                            page.id === tabStop
+                                                        }
+                                                        draft={
+                                                            pages.renaming
+                                                                ?.id === page.id
+                                                                ? pages.renaming
+                                                                      .draft
+                                                                : null
+                                                        }
+                                                        drag={chipDrag}
+                                                        onSelect={() =>
+                                                            pages.select(
+                                                                page.id
+                                                            )
+                                                        }
+                                                        onStartRename={() =>
+                                                            pages.startRename(
+                                                                page.id
+                                                            )
+                                                        }
+                                                        onDraftChange={
+                                                            pages.changeDraft
+                                                        }
+                                                        onFinishRename={(
+                                                            save,
+                                                            fromKeyboard
+                                                        ) => {
+                                                            pages.finishRename(
+                                                                save
+                                                            );
+                                                            if (fromKeyboard) {
+                                                                focusChip(
+                                                                    page.id
+                                                                );
+                                                            }
+                                                        }}
+                                                        onToggleMenu={() =>
+                                                            settings.toggle(
+                                                                page.id
+                                                            )
+                                                        }
+                                                        onContextMenu={() => {
+                                                            pages.select(
+                                                                page.id
+                                                            );
+                                                            settings.open(
+                                                                page.id
+                                                            );
+                                                        }}
+                                                        onKeyDown={(e) =>
+                                                            handleKeyDown(
+                                                                e,
+                                                                page,
+                                                                index,
+                                                                chipDrag
+                                                            )
+                                                        }
+                                                        onFocus={() =>
+                                                            setFocusedId(
+                                                                page.id
+                                                            )
+                                                        }
+                                                    />
+                                                )}
+                                            </SortableChipWrapper>
+                                        </Fragment>
+                                    ))}
+                                </SortableContext>
+                                <DragOverlay>
+                                    {held && (
+                                        <HeldChip
+                                            name={held.name}
+                                            position={positionOf(held.id)}
+                                            hasMenuButton={
+                                                held.id === selectedId
                                             }
-                                            onSettingsClick={settings.toggle}
-                                        >
-                                            {item.component}
-                                        </NavChip>
-                                    </SortableChipWrapper>
-                                );
-                            })}
-                        </SortableContext>
-                    </DndContext>
+                                        />
+                                    )}
+                                </DragOverlay>
+                            </DndContext>
+                        </div>
+                    )}
                 </div>
-                <NavChip
-                    onClick={updateNavItems}
-                    chipId={(navChips.length / 2 + 1).toString()}
-                    label="Add Page"
-                    variant="secondary"
-                >
-                    <PlusIcon />
-                </NavChip>
+                {row.fades.left && (
+                    <div className={`${fade} left-0 bg-linear-to-r`} />
+                )}
+                {row.fades.right && (
+                    <div className={`${fade} right-0 bg-linear-to-l`} />
+                )}
             </div>
-            {settings.openChipId && (
-                <div
-                    ref={settings.menuRef}
-                    style={{ left: settings.left }}
-                    className="absolute bottom-[4.75rem] z-20"
-                >
-                    <SettingsMenu />
-                </div>
+
+            <div className="flex h-10 shrink-0 items-center border-l border-[var(--bar-line)] px-3 sm:pr-6 sm:pl-4">
+                <NavNewPage onClick={() => addPage(chips.length)} />
+            </div>
+
+            {openIndex >= 0 && openChipId && (
+                <SettingsMenu
+                    pageId={openChipId}
+                    index={openIndex}
+                    count={chips.length}
+                    hasFooter={isNarrow}
+                    onClose={(returnFocus) => {
+                        close();
+                        if (returnFocus) focusChip(openChipId);
+                    }}
+                    onRename={() => {
+                        close();
+                        pages.startRename(openChipId);
+                    }}
+                    onDuplicate={() => {
+                        close();
+                        pages.duplicate(openChipId);
+                    }}
+                    onMove={(to) => {
+                        close();
+                        movePage(openChipId, to);
+                    }}
+                    onDelete={() => {
+                        close();
+                        removePage(openChipId);
+                    }}
+                    onReset={() => {
+                        close();
+                        pages.reset();
+                    }}
+                />
+            )}
+
+            {pages.toast && (
+                <Toast
+                    key={pages.toast.key}
+                    text={pages.toast.text}
+                    onDismiss={pages.dismissToast}
+                    onUndo={() => {
+                        const id = pages.undo();
+                        focusChip(id);
+                    }}
+                />
             )}
         </nav>
     );

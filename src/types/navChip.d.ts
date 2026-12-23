@@ -1,13 +1,11 @@
-export interface NavChipConfig {
-    chipId?: string;
-    /** The text displayed on the nav chip **/
-    label?: string;
-    /** The icon component suffix to render alongside the label */
-    icon?: IconType;
-    /** The background style of the chip. Use 'new' to create a new page "+" button  */
-    variant?: 'primary' | 'secondary' | 'new';
-    /** Indicates whether the chip is active */
-    isActive?: boolean;
-    /** The icon component to render  */
-    component?: React.ReactNode;
+import type {
+    DraggableAttributes,
+    DraggableSyntheticListeners,
+} from '@dnd-kit/core';
+
+/** What the sortable wrapper hands the chip so its page button can drag */
+export interface ChipDrag {
+    ref: (element: HTMLElement | null) => void;
+    attributes: DraggableAttributes;
+    listeners: DraggableSyntheticListeners;
 }

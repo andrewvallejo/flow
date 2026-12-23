@@ -1,0 +1,51 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+const TOAST_MS = 8000;
+
+export default function Toast({
+    text,
+    onUndo,
+    onDismiss,
+}: {
+    /** What just happened */
+    text: string;
+    /** Takes the change back */
+    onUndo: () => void;
+    /** Called once the toast has been up long enough */
+    onDismiss: () => void;
+}) {
+    const [isHeld, setIsHeld] = useState(false);
+    const [timeLeft] = useState({ ms: TOAST_MS });
+
+    useEffect(() => {
+        if (isHeld) return;
+        const started = Date.now();
+        const timer = window.setTimeout(onDismiss, timeLeft.ms);
+        return () => {
+            window.clearTimeout(timer);
+            timeLeft.ms -= Date.now() - started;
+        };
+    }, [isHeld, onDismiss, timeLeft]);
+
+    return (
+        <div
+            data-toast
+            onPointerEnter={() => setIsHeld(true)}
+            onPointerLeave={() => setIsHeld(false)}
+            onFocus={() => setIsHeld(true)}
+            onBlur={() => setIsHeld(false)}
+            className="fade-in shadow-transient fixed bottom-[calc(76px+env(safe-area-inset-bottom)+16px)] left-1/2 z-30 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-4 rounded-xl bg-[var(--float)] py-1.5 pr-1.5 pl-4 text-sm text-[var(--ink)] sm:bottom-[104px]"
+        >
+            <span className="min-w-0 truncate">{text}</span>
+            <button
+                type="button"
+                onClick={onUndo}
+                className="ink-ring h-9 shrink-0 cursor-pointer rounded-md px-3 font-semibold hover:bg-[var(--row-hover)]"
+            >
+                Undo
+            </button>
+        </div>
+    );
+}
