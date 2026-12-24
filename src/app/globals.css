@@ -275,13 +275,17 @@ body {
     min-height: 40px;
 }
 
-/* Keeps the calendar button at the far end */
-.date-field::-webkit-datetime-edit {
-    flex: 1;
+/* The calendar button sits at the far end, in line with the select's arrow */
+.date-field {
+    position: relative;
 }
 
 .date-field::-webkit-calendar-picker-indicator {
-    margin-left: auto;
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    translate: 0 -50%;
+    margin: 0;
 }
 
 .date-field::-webkit-date-and-time-value {
