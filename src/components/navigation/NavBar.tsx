@@ -408,7 +408,7 @@ export default function NavBar({
                     pageId={openChipId}
                     index={openIndex}
                     count={chips.length}
-                    hasFooter={isNarrow}
+                    hasReset={isNarrow}
                     onClose={(returnFocus) => {
                         close();
                         if (returnFocus) focusChip(openChipId);

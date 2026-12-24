@@ -26,7 +26,7 @@ interface SettingsMenuProps {
     /** How many pages there are */
     count: number;
     /** Shows Reset, which the phone header has no room for */
-    hasFooter: boolean;
+    hasReset: boolean;
     onClose: (returnFocus: boolean) => void;
     onRename: () => void;
     onDuplicate: () => void;
@@ -39,7 +39,7 @@ export function SettingsMenu({
     pageId,
     index,
     count,
-    hasFooter,
+    hasReset,
     onClose,
     onRename,
     onDuplicate,
@@ -48,7 +48,12 @@ export function SettingsMenu({
     onReset,
 }: SettingsMenuProps) {
     const menuRef = useRef<HTMLDivElement>(null);
-    const [place, setPlace] = useState({ left: 0, bottom: 0, origin: 0 });
+    const [place, setPlace] = useState({
+        left: 0,
+        bottom: 0,
+        maxHeight: 0,
+        origin: 0,
+    });
     const [isCopied, setIsCopied] = useState(false);
     useLeaveGhost(menuRef, 0.1, 40);
 
@@ -64,6 +69,7 @@ export function SettingsMenu({
             setPlace({
                 left,
                 bottom: window.innerHeight - rect.top + CHIP_GAP,
+                maxHeight: rect.top - CHIP_GAP - EDGE_GAP,
                 origin: Math.max(0, rect.left - left),
             });
         };
@@ -132,6 +138,16 @@ export function SettingsMenu({
             .catch(() => onClose(true));
     };
 
+    const item =
+        'flex h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 outline-none hover:bg-[var(--row-hover)] focus-visible:bg-[var(--row-hover)] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent sm:h-9';
+
+    const separator = (
+        <div
+            role="separator"
+            className="mx-2.5 my-1 border-t border-[#E3E7F0]"
+        />
+    );
+
     const row = (
         label: string,
         icon: React.ReactNode,
@@ -144,7 +160,7 @@ export function SettingsMenu({
             tabIndex={-1}
             disabled={options.disabled}
             onClick={onClick}
-            className={`flex h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 outline-none hover:bg-[var(--row-hover)] focus-visible:bg-[var(--row-hover)] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent sm:h-9 ${
+            className={`${item} ${
                 options.isDanger ? 'text-[var(--danger)]' : ''
             }`}
         >
@@ -165,61 +181,59 @@ export function SettingsMenu({
     return createPortal(
         <div
             ref={menuRef}
+            role="menu"
+            aria-label="Page options"
             onKeyDown={handleKeyDown}
             style={{
                 left: place.left,
                 bottom: place.bottom,
                 width: MENU_WIDTH,
+                maxHeight: place.maxHeight,
                 transformOrigin: `${place.origin}px 100%`,
             }}
-            className="menu-in shadow-transient fixed z-40 rounded-xl bg-[var(--float)] p-1.5 text-sm text-[var(--ink)]"
+            className="menu-in shadow-transient fixed z-40 overflow-y-auto overscroll-contain rounded-xl bg-[var(--float)] p-1.5 text-sm text-[var(--ink)]"
         >
-            <div role="menu" aria-label="Page options">
-                {row('Rename', <RenameIcon {...icon} />, onRename, {
-                    hint: 'F2',
-                })}
-                {row('Duplicate', <DuplicateIcon {...icon} />, onDuplicate)}
-                {row(
-                    'Move left',
-                    <MoveIcon direction="left" />,
-                    () => onMove(index - 1),
-                    { disabled: index === 0 }
-                )}
-                {row(
-                    'Move right',
-                    <MoveIcon direction="right" />,
-                    () => onMove(index + 1),
-                    { disabled: index === count - 1 }
-                )}
-                {row(
-                    'Set as first page',
-                    <FlagIcon {...icon} />,
-                    () => onMove(0),
-                    { disabled: index === 0 }
-                )}
-                {row(
-                    isCopied ? 'Copied' : 'Copy link',
-                    isCopied ? <CopyIcon {...icon} /> : <LinkIcon />,
-                    copyLink
-                )}
-                <div
-                    role="separator"
-                    className="mx-2.5 my-1 border-t border-[#E3E7F0]"
-                />
-                {row('Delete', <DeleteIcon {...icon} />, onDelete, {
-                    isDanger: true,
-                })}
-            </div>
-            {hasFooter && (
-                <div className="relative mt-1 flex items-center pt-1 before:absolute before:inset-x-2.5 before:top-0 before:border-t before:border-[#E3E7F0]">
+            {row('Rename', <RenameIcon {...icon} />, onRename, {
+                hint: 'F2',
+            })}
+            {row('Duplicate', <DuplicateIcon {...icon} />, onDuplicate)}
+            {row(
+                'Move left',
+                <MoveIcon direction="left" />,
+                () => onMove(index - 1),
+                { disabled: index === 0 }
+            )}
+            {row(
+                'Move right',
+                <MoveIcon direction="right" />,
+                () => onMove(index + 1),
+                { disabled: index === count - 1 }
+            )}
+            {row('Set as first page', <FlagIcon {...icon} />, () => onMove(0), {
+                disabled: index === 0,
+            })}
+            {row(
+                isCopied ? 'Copied' : 'Copy link',
+                isCopied ? <CopyIcon {...icon} /> : <LinkIcon />,
+                copyLink
+            )}
+            {separator}
+            {row('Delete', <DeleteIcon {...icon} />, onDelete, {
+                isDanger: true,
+            })}
+            {hasReset && (
+                <>
+                    {separator}
                     <button
                         type="button"
+                        role="menuitem"
+                        tabIndex={-1}
                         onClick={onReset}
-                        className="ink-ring h-11 w-full cursor-pointer rounded-md px-2.5 text-left font-semibold"
+                        className={`${item} font-semibold`}
                     >
                         Reset sample
                     </button>
-                </div>
+                </>
             )}
         </div>,
         document.body
