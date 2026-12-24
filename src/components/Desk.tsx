@@ -12,7 +12,9 @@ export default function Desk() {
             preserveAspectRatio="xMidYMid slice"
         >
             <rect width="1440" height="900" fill="var(--desk)" />
+            {/* Shifted on a phone so no edge stands beside the header icons */}
             <g
+                className="max-sm:[transform:translate(-297px,-330px)_scale(4.1)]"
                 transform="translate(-560 -470) scale(4.1)"
                 fill="var(--desk-stroke-deep)"
             >
