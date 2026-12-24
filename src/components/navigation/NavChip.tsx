@@ -143,9 +143,10 @@ export default function NavChip({
         <div
             data-chip={page.id}
             data-selected={isSelected ? 'true' : undefined}
-            className={`${box} ${isSelected ? lit : unlit} ${
+            // The light leaves faster than it arrives, or the old chip lingers in a muddy mix of both
+            className={`${box} ${isSelected ? `${lit} duration-150` : `${unlit} duration-[60ms,60ms,150ms]`} ${
                 hasMenuButton ? '' : 'max-sm:w-11'
-            } transition-[background-color,color,scale] duration-150 has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[var(--lit)]`}
+            } transition-[background-color,color,scale] has-[[role=tab]:active]:scale-[.97] has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-[var(--lit)]`}
         >
             <button
                 type="button"
