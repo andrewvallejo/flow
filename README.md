@@ -18,6 +18,13 @@
   <a href="https://flow-av.vercel.app" target="_blank"><code>flow-av.vercel.app</code></a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/night.webp" />
+    <img src="docs/day.webp" alt="The Firing page is dragged to the front of the bar and back while the sheets above it rearrange" />
+  </picture>
+</p>
+
 ---
 
 ## Features
@@ -56,16 +63,16 @@
 
 ## Keyboard
 
-| Key | Does |
-| --- | --- |
-| `←` `→`, `Home`, `End` | Move between pages in the bar |
-| `Enter` | Show the focused page |
-| `Space` | Pick up a page; arrows move it, `Space` drops it, `Esc` cancels |
-| `Alt` + `←` `→` | Move the page one place |
-| `F2` | Rename (`Enter` saves, `Esc` cancels) |
-| `Delete` or `Backspace` | Delete the page |
-| `Shift` + `F10` | Open the page menu |
-| `⌘` / `Ctrl` + `Z` | Undo |
+| Key                     | Does                                                            |
+| ----------------------- | --------------------------------------------------------------- |
+| `←` `→`, `Home`, `End`  | Move between pages in the bar                                   |
+| `Enter`                 | Show the focused page                                           |
+| `Space`                 | Pick up a page; arrows move it, `Space` drops it, `Esc` cancels |
+| `Alt` + `←` `→`         | Move the page one place                                         |
+| `F2`                    | Rename (`Enter` saves, `Esc` cancels)                           |
+| `Delete` or `Backspace` | Delete the page                                                 |
+| `Shift` + `F10`         | Open the page menu                                              |
+| `⌘` / `Ctrl` + `Z`      | Undo                                                            |
 
 ---
 
@@ -119,4 +126,3 @@ Flow was created as part of a take-home assessment. The goal was to build a dyna
 <sup>It demonstrates interactive UI patterns without backend integration. All functionality is handled client-side, and pages are saved in the browser's local storage.</sup>
 
 </div>
-
