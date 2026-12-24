@@ -164,7 +164,8 @@ export default function NavBar({
             pages.startRename(page.id);
         } else if (e.key === 'Delete' || e.key === 'Backspace') {
             e.preventDefault();
-            removePage(page.id);
+            // A key held down deletes one page, the one Undo can bring back
+            if (!e.repeat) removePage(page.id);
         } else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
             e.preventDefault();
             pages.select(page.id);
