@@ -12,8 +12,8 @@ export default function Toast({
 }: {
     /** What just happened */
     text: string;
-    /** Takes the change back */
-    onUndo: () => void;
+    /** Takes the change back, when there is one */
+    onUndo?: () => void;
     /** Called once the toast has been up long enough */
     onDismiss: () => void;
 }) {
@@ -41,16 +41,20 @@ export default function Toast({
             onPointerLeave={() => setIsHeld(false)}
             onFocus={() => setIsHeld(true)}
             onBlur={() => setIsHeld(false)}
-            className="toast-in shadow-transient fixed bottom-[calc(76px+env(safe-area-inset-bottom)+16px)] left-1/2 z-30 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-4 rounded-xl bg-[var(--float)] py-1.5 pr-1.5 pl-4 text-sm text-[var(--ink)] sm:bottom-[104px]"
+            className={`toast-in shadow-transient fixed bottom-[calc(76px+env(safe-area-inset-bottom)+16px)] left-1/2 z-30 flex min-h-14 w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-4 rounded-xl bg-[var(--float)] py-1.5 pl-4 text-sm text-[var(--ink)] sm:bottom-[104px] sm:min-h-12 ${
+                onUndo ? 'pr-1.5' : 'pr-4'
+            }`}
         >
             <span className="min-w-0 truncate">{text}</span>
-            <button
-                type="button"
-                onClick={onUndo}
-                className="ink-ring h-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold hover:bg-[var(--row-hover)] sm:h-9"
-            >
-                Undo
-            </button>
+            {onUndo && (
+                <button
+                    type="button"
+                    onClick={onUndo}
+                    className="ink-ring h-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold hover:bg-[var(--row-hover)] sm:h-9"
+                >
+                    Undo
+                </button>
+            )}
         </div>
     );
 }

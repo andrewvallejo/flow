@@ -22,7 +22,7 @@ interface PagesState {
      * is being dragged: 0 until the first crossing
      */
     drag: { heldId: string; order: Page[]; lean: number } | null;
-    toast: { key: number; text: string } | null;
+    toast: { key: number; text: string; canUndo: boolean } | null;
     announcement: string;
 }
 
@@ -39,6 +39,8 @@ const initialState: PagesState = {
 };
 
 export const MAX_NAME_LENGTH = 60;
+
+const MISSING_PAGE = "That page isn't in this browser";
 
 const createId = () => `page-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -180,7 +182,6 @@ export const usePages = () => {
         [change]
     );
 
-    /** Deletes at once and returns the page that takes the focus */
     const remove = useCallback(
         (id: string) => {
             const { pages, selectedId, drag } = stateRef.current;
@@ -194,6 +195,7 @@ export const usePages = () => {
                 toast: {
                     key: Date.now(),
                     text: `Deleted "${pages[index].name}"`,
+                    canUndo: true,
                 },
                 announcement: `Deleted ${pages[index].name}`,
             });
@@ -321,9 +323,17 @@ export const usePages = () => {
     const dismissToast = useCallback(() => update({ toast: null }), [update]);
 
     useEffect(() => {
-        const saved = loadPages(window.location.hash.slice(1));
+        const linkedId = window.location.hash.slice(1);
+        const saved = loadPages(linkedId);
         writeHash(saved.selectedId, false);
         update({ ...saved, loaded: true });
+        // Pages are kept in the browser, so a link can name one that isn't here
+        if (linkedId && linkedId !== saved.selectedId) {
+            update({
+                toast: { key: 0, text: MISSING_PAGE, canUndo: false },
+                announcement: MISSING_PAGE,
+            });
+        }
     }, [update]);
 
     useEffect(() => {

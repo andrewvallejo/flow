@@ -441,10 +441,11 @@ export default function NavBar({
                     key={pages.toast.key}
                     text={pages.toast.text}
                     onDismiss={pages.dismissToast}
-                    onUndo={() => {
-                        const id = pages.undo();
-                        focusChip(id);
-                    }}
+                    onUndo={
+                        pages.toast.canUndo
+                            ? () => focusChip(pages.undo())
+                            : undefined
+                    }
                 />
             )}
         </nav>

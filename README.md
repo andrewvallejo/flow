@@ -33,7 +33,7 @@
 
     - Every page is a sheet of paper above the bar, in the same order as its chip
     - Pick a page from the bar, click a sheet, or swipe; the bar and the sheets follow each other
-    - The page is in the URL, so a link opens on it and the browser's Back returns to the last one
+    - The page is in the URL, so a reload keeps your place and the browser's Back returns to the last one
 
 - **Add Pages**
 
@@ -53,7 +53,8 @@
 - **Undo and Saving**
 
     - Undo takes back the last change, and a deleted page can be restored from its notice
-    - Pages are saved in your browser; “Reset sample” brings the sample form back
+    - Pages are saved in your browser, so a link to a page you added only opens there
+    - “Reset sample” brings the sample form back
 
 - **Day and Night**
 
@@ -79,7 +80,7 @@
 ## How It's Built
 
 One hook, `usePages`, owns the pages, the selection, undo, saving and history.
-The bar, the sheets, the menu and the keyboard all call the same commands, so they can't disagree.
+The bar, the sheets, the menu and the keyboard all call its commands and show its one list.
 dnd-kit moves the chips and Motion moves the paper, measured on screen so the sheet you hold stays put.
 The sample form is a made-up pottery studio; its fields can be typed in but are not saved.
 
