@@ -1,5 +1,9 @@
-/** Focuses a chip once the next render has placed it, or Add page when none */
-export const focusChip = (id: string) => {
+/**
+ * Focuses a chip once the next render has placed it. An empty id means no page
+ * is left, so Add page gets it; null means nothing changed
+ */
+export const focusChip = (id: string | null) => {
+    if (id === null) return;
     requestAnimationFrame(() => {
         const selector = id
             ? `[data-chip="${id}"] [role="tab"]`

@@ -92,6 +92,19 @@ export default function NavBar({
 
     const { openChipId, close } = settings;
 
+    // A page picked up with the keyboard is set down before a press does
+    // anything else. dnd-kit has no call for that, so this is its drop key
+    const isHolding = !!drag;
+    useEffect(() => {
+        if (!isHolding) return;
+        const setDown = () =>
+            document.dispatchEvent(
+                new KeyboardEvent('keydown', { code: 'Space' })
+            );
+        document.addEventListener('pointerdown', setDown, true);
+        return () => document.removeEventListener('pointerdown', setDown, true);
+    }, [isHolding]);
+
     // The menu belongs to the selected chip, so it leaves with the selection
     useEffect(() => {
         if (openChipId && openChipId !== selectedId) close();

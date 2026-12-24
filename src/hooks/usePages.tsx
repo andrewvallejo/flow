@@ -17,8 +17,10 @@ interface PagesState {
     /** The one step back, with what it will undo */
     previous: { pages: Page[]; selectedId: string; label: string } | null;
     renaming: { id: string; draft: string } | null;
-    /** The order under a chip that is still being dragged */
-    /** `lean` is the way it is being dragged: 0 until the first crossing */
+    /**
+     * The order under a chip that is still being dragged. `lean` is the way it
+     * is being dragged: 0 until the first crossing
+     */
     drag: { heldId: string; order: Page[]; lean: number } | null;
     toast: { key: number; text: string } | null;
     announcement: string;
@@ -47,7 +49,10 @@ const describePosition = (pages: Page[], id: string) => {
 
 /**
  * Owns the pages, the selection, the one-level undo, saving and hash history.
- * The bar, the stage, the menu and the keyboard all call these commands
+ * The bar, the stage, the menu and the keyboard all call these commands. The
+ * ones that change the list return the page to focus, or null when they did
+ * nothing. A held page keeps the list still: its order is already worked out,
+ * so a change in the meantime would be lost on the drop
  */
 export const usePages = () => {
     const [state, setState] = useState(initialState);
@@ -125,6 +130,7 @@ export const usePages = () => {
 
     const insert = useCallback(
         (index: number) => {
+            if (stateRef.current.drag) return;
             const page: Page = {
                 id: createId(),
                 name: 'Untitled page',
@@ -142,7 +148,8 @@ export const usePages = () => {
 
     const duplicate = useCallback(
         (id: string) => {
-            const { pages } = stateRef.current;
+            const { pages, drag } = stateRef.current;
+            if (drag) return null;
             const index = pages.findIndex((page) => page.id === id);
             const source = pages[index];
             const copy = {
@@ -155,15 +162,16 @@ export const usePages = () => {
             change(`duplicate ${source.name}`, next, copy.id, {
                 announcement: describePosition(next, copy.id),
             });
+            return copy.id;
         },
         [change]
     );
 
     const move = useCallback(
         (id: string, to: number) => {
-            const { pages, selectedId } = stateRef.current;
+            const { pages, selectedId, drag } = stateRef.current;
             const from = pages.findIndex((page) => page.id === id);
-            if (from < 0 || to < 0 || to >= pages.length || from === to) return;
+            if (drag || from < 0 || to === from || !pages[to]) return;
             const next = arrayMove(pages, from, to);
             change(`move ${pages[from].name}`, next, selectedId, {
                 announcement: describePosition(next, id),
@@ -175,9 +183,9 @@ export const usePages = () => {
     /** Deletes at once and returns the page that takes the focus */
     const remove = useCallback(
         (id: string) => {
-            const { pages, selectedId } = stateRef.current;
+            const { pages, selectedId, drag } = stateRef.current;
             const index = pages.findIndex((page) => page.id === id);
-            if (index < 0) return '';
+            if (drag || index < 0) return null;
             const next = pages.toSpliced(index, 1);
             const neighborId = (next[index] ?? next[index - 1])?.id ?? '';
             const nextSelected = id === selectedId ? neighborId : selectedId;
@@ -195,8 +203,8 @@ export const usePages = () => {
     );
 
     const undo = useCallback(() => {
-        const { previous } = stateRef.current;
-        if (!previous) return stateRef.current.selectedId;
+        const { previous, drag } = stateRef.current;
+        if (drag || !previous) return null;
         writeHash(previous.selectedId, false);
         update({
             pages: previous.pages,
@@ -211,12 +219,14 @@ export const usePages = () => {
     }, [update]);
 
     const reset = useCallback(() => {
+        if (stateRef.current.drag) return null;
         const selectedId = sampleStartId;
         writeHash(selectedId, false);
         change('reset', samplePages, selectedId, {
             renaming: null,
             announcement: 'Sample form restored',
         });
+        return selectedId;
     }, [change]);
 
     const startRename = useCallback(
