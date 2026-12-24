@@ -97,7 +97,10 @@ export const useSheetScroll = ({
     const handleScroll = () => {
         if (!isOwnScroll.current && !isDragging) {
             cancelAnimationFrame(frame.current);
-            frame.current = requestAnimationFrame(followSwipe);
+            // A tap may have started our own scroll by the time the frame runs
+            frame.current = requestAnimationFrame(() => {
+                if (!isOwnScroll.current) followSwipe();
+            });
         }
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => {
