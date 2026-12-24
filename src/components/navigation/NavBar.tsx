@@ -419,7 +419,7 @@ export default function NavBar({
                     }}
                     onDuplicate={() => {
                         close();
-                        pages.duplicate(openChipId);
+                        focusChip(pages.duplicate(openChipId));
                     }}
                     onMove={(to) => {
                         close();
@@ -431,7 +431,7 @@ export default function NavBar({
                     }}
                     onReset={() => {
                         close();
-                        pages.reset();
+                        focusChip(pages.reset());
                     }}
                 />
             )}

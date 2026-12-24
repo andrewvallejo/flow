@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { Pages } from '@/hooks/usePages';
 import { useFlip } from '@/hooks/useFlip';
 import { useSheetScroll } from '@/hooks/useSheetScroll';
+import { focusChip } from '@/utils/focusChip';
 import { sheetMotion } from '@/utils/pageMotion';
 import StrokeMark from '../StrokeMark';
 import PageSheet from './PageSheet';
@@ -88,7 +89,7 @@ export default function PageStage({
                     </button>
                     <button
                         type="button"
-                        onClick={pages.reset}
+                        onClick={() => focusChip(pages.reset())}
                         className={`${emptyButton} sm:hidden`}
                     >
                         Reset sample
